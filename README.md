@@ -13,7 +13,7 @@ Configurations A–D have been completed. Their recorded mean Dice scores are **
 | C | Completed | 0.5742 |
 | D | Completed on JupyterHub | 0.5693 |
 
-Configuration A has the highest recorded mean validation Dice among these four. The D value was reported from the separate JupyterHub run; its completed notebook and result files are not present in this workspace for independent verification. These single-run validation figures are not a substitute for a standardized final evaluation.
+Configuration A has the highest recorded mean validation Dice among these four. The executed JupyterHub notebook records the D value and is preserved in the local backup; its per-patient result files and checkpoints are not supplied here. These single-run validation figures are not a substitute for a standardized final evaluation.
 
 ## Setup
 
@@ -49,7 +49,7 @@ Obtain the original `data/manifest.csv` and `data/splits.csv` through an approve
 
 ## Notebooks and privacy
 
-The root-level executed notebooks and `local_backup/original_notebooks/` are local-only records with saved outputs and are not included in a clone. `notebooks/` contains shareable copies with outputs cleared, source patient IDs and historical local paths removed, and an import bootstrap for Jupyter started in the repository root or `notebooks/`. Clearing outputs removes the recorded evidence from these copies; consult the local originals when available. In particular, `12_multimodal_hptune_D_NOT_EXECUTED.ipynb` is an output-cleared experimental notebook: its historical filename describes this local copy, not the current status of configuration D. The filename is retained because its source has not been verified against the completed JupyterHub run. The sanitized 3D notebook's hard-example ID list is intentionally empty. The 3D MONAI U-Net notebook is prepared but has not been executed; it does not establish a result. The exploration notebook's old split-writing cell now stops because split generation is disabled. Review training cells and local artifact paths before running them.
+The root-level executed notebooks and `local_backup/original_notebooks/` are local-only records with saved outputs and are not included in a clone. `notebooks/` contains shareable copies with outputs cleared, source patient IDs and historical local paths removed, and an import bootstrap for Jupyter started in the repository root or `notebooks/`. Clearing outputs removes the recorded evidence from these copies; consult the local originals when available. In particular, `12_multimodal_hptune_D_full.ipynb` is an output-cleared experimental notebook for the completed configuration D. Its source and refactored shared functions have been checked against the executed JupyterHub notebook. The sanitized 3D notebook's hard-example ID list is intentionally empty. The 3D MONAI U-Net notebook is prepared but has not been executed; it does not establish a result. The exploration notebook's old split-writing cell now stops because split generation is disabled. Review training cells and local artifact paths before running them.
 
 `.gitignore` excludes original notebooks, backups, raw data, local manifest and split, configuration, checkpoints, and derived arrays. Review the proposed Git file list and notebook sources for sensitive content before any commit; clearing outputs is not a guarantee of complete de-identification. Do not push until access and data policies are confirmed. The intended remote, if later approved, should initially be private.
 
