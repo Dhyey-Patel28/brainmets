@@ -1,0 +1,11 @@
+# Install torch and torchvision builds compatible with the JupyterHub CUDA runtime.
+torch>=2.0
+torchvision>=0.15
+numpy>=1.24
+nibabel>=5.1
+matplotlib>=3.7
+ipywidgets>=8
+scipy>=1.11
+pandas>=2.0
+pytest>=7
+# Optional for the unexecuted 3D notebook: monai
