@@ -1,0 +1,10 @@
+# General 2D research and reporting dependencies. See docs/reproducibility.md for GPU kernels.
+-r requirements-notebook.txt
+scipy
+pandas
+scikit-learn
+torch
+torchvision
+ipython
+ipykernel
+# MONAI is required separately for experiments 13–15.
