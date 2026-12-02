@@ -1,5 +1,5 @@
 {
-  "name": "brainmets-explorer",
+  "name": "brainmets",
   "private": true,
   "version": "0.1.0",
   "description": "Research website for the brain metastasis segmentation project: a local viewer for real MRI exports, a public demonstration with eight allowlisted cases, and a build without any scans.",

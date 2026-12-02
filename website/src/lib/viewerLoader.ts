@@ -8,5 +8,5 @@ let niivueModule: Promise<NiivueModule> | null = null;
 export const preloadViewer = (): Promise<NiivueModule> =>
   (niivueModule ??= import('@niivue/niivue').catch((e: unknown) => { niivueModule = null; throw e; }));
 
-/** Whether an address (the part after #) opens the Explore page, the only page with viewers. */
-export const isExploreHash = (hash: string): boolean => !/^#?\/(results|about|dev)(\/|\?|$)/.test(hash);
+/** Whether a path opens the Explore page, the only page with viewers. */
+export const isExplorePath = (pathname: string): boolean => !/^\/(results|about|dev)(\/|$)/.test(pathname);

@@ -1,5 +1,9 @@
 # BrainMets
 
+**Live interactive website: [brainmets.vercel.app](https://brainmets.vercel.app/)** · Source: [github.com/Dhyey-Patel28/brainmets](https://github.com/Dhyey-Patel28/brainmets)
+
+The pages have clean addresses: [Explore](https://brainmets.vercel.app/), [Results](https://brainmets.vercel.app/results) and [About](https://brainmets.vercel.app/about). The viewer's state is in the query string, for example `/?case=DEMO-02&mri=t1c&model=proposed&view=coronal&err=1`, so any view can be shared or refreshed. Older links of the form `/#/results` still work: they are rewritten to the clean address when they are opened.
+
 An interactive exhibit for the brain metastasis segmentation project. Three pages:
 
 * **Explore** (landing page): real MRI, the expert annotation beside a chosen model's prediction, side by side and synchronized.

@@ -11,7 +11,7 @@ src/lib/          metrics, components (regions), nifti, alignment, manifest, ses
                   keys (keyboard logic), parity (recorded vs recomputed scores), caseNotes, research (aggregate), researchFull
 src/content/      team.ts: people, course, acknowledgments shown on About
 src/data/         research.public.json (aggregate, tracked)  research.generated.json (patient-level, git-ignored)
-src/legacy/       earlier dashboard pages, mounted only by `npm run dev` at /#/dev/<page>
+src/legacy/       earlier dashboard pages, mounted only by `npm run dev` at /dev/<page>
 src/synthetic/    synthetic phantom, used by automated tests and the development pages only
 scripts/          build-research-data, restricted (shared definition), check-dist, demo-data (allowlist logic),
                   build-demo-data, verify-demo-data, optimize-real-data, sync-patient-figures
@@ -21,6 +21,8 @@ public/licenses/  font licence and the demonstration-data notice
 ```
 
 ## Behaviour that matters
+
+* **Routing and addresses.** `BrowserRouter` in `src/main.tsx`; pages are `/`, `/results`, `/about` and unknown paths go to `/`. Viewer state lives in the query string and is read with `useSearchParams`, so every view survives a refresh and works with Back and Forward. Old hash links are migrated once, before the router starts, by `cleanUrlFromHash` (`src/lib/legacyUrl.ts`, `history.replaceState`, so Back does not return to the hash form). Page title, canonical address and the Open Graph URL follow the page (`src/content/site.ts`, `src/App.tsx`). Vercel rewrites only the known page addresses to `index.html` (`vercel.json`); the tests in `src/routing.test.tsx` fail if a catch-all appears.
 
 * **Lazy loading** (`lib/session.ts`): annotation on opening a case, one modality on demand, one prediction on demand. Each file is validated against the annotation's shape and affine (as `brainmets.data.load_aligned` does); a mismatch rejects that file, nothing is resampled. Predictions must be binary 0/1.
 * **Request lifecycle.** Rules established after a review of the loading code (each was reproduced first and has a test):

@@ -1,1 +1,1 @@
-"""Data utilities for the BrainMetsSegmentation research project."""
+"""Data utilities for the BrainMets research project."""

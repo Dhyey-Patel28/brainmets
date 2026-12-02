@@ -46,6 +46,6 @@ describe('logo', () => {
     expect(favicon).not.toMatch(/<text|gradient/i);
     const hemi = svg.match(/d="(M30 13[^"]*)"/)![1];
     expect(favicon).toContain(hemi);
-    expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).toMatch(/rel="icon"[^>]*href="favicon\.svg"/);
+    expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).toMatch(/rel="icon"[^>]*href="\/favicon\.svg"/);
   });
 });

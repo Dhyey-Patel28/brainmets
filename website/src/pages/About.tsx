@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArchitectureDiagram, ARCHITECTURE_TEXT, FusionSimulator, ModalityStrip, ProgressionLadder, SmallToScale, SplitDiagram, TaskExplorer } from '../components/AboutVisuals';
+import { SITE } from '../content/site';
 import { ACKNOWLEDGMENTS, AI_ASSISTANCE, githubUrl, PROJECT, PROJECT_DESCRIPTION, TEAM } from '../content/team';
 import { ExternalIcon, GitHubIcon } from '../components/Icons';
 import { LABEL_COLORS } from '../lib/colors';
@@ -164,12 +165,12 @@ export function About() {
           <summary>Data source, licence and changes</summary>
           <div className="body">
             <p>The scans, expert annotations and the 200-patient collection come from <b>PRETREAT-METSTOBRAIN-MASKS</b> on The Cancer Imaging Archive, released under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer noopener">Creative Commons Attribution 4.0 licence (CC BY 4.0)</a>. Data citation: Ramakrishnan D., Jekel L., Chadha S., … Aboian M. (2023), <i>A Large Open Access Dataset of Brain Metastasis 3D Segmentations on MRI with Clinical and Imaging Feature Information (Version 1)</i>, The Cancer Imaging Archive, <a href="https://doi.org/10.7937/6be1-r748" target="_blank" rel="noreferrer noopener">doi:10.7937/6be1-r748</a>. Original publication: Ramakrishnan D. et al., <i>Scientific Data</i> 11, 254 (2024), <a href="https://doi.org/10.1038/s41597-024-03021-9" target="_blank" rel="noreferrer noopener">doi:10.1038/s41597-024-03021-9</a>.</p>
-            <p>Changes made here: eight patients were selected and renamed DEMO-01 to DEMO-08; the files were re-exported without resampling, with the header text replaced and the MRI stored as 16-bit integers instead of 32-bit floats (identical values, checked voxel by voxel); prediction masks from the models on the Results page were added. The data are shown for research and teaching and are not for clinical use. <a href="licenses/demo-data-notice.txt" target="_blank" rel="noreferrer noopener">Full notice</a>.</p>
+            <p>Changes made here: eight patients were selected and renamed DEMO-01 to DEMO-08; the files were re-exported without resampling, with the header text replaced and the MRI stored as 16-bit integers instead of 32-bit floats (identical values, checked voxel by voxel); prediction masks from the models on the Results page were added. The data are shown for research and teaching and are not for clinical use. <a href={`${import.meta.env.BASE_URL}licenses/demo-data-notice.txt`} target="_blank" rel="noreferrer noopener">Full notice</a>.</p>
           </div>
         </details>
         <details>
           <summary>References</summary>
-          <div className="body"><ol className="refs">{REFS.map((r) => <li key={r.href}>{r.cite} <a href={r.href} target={r.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer noopener">Link</a></li>)}</ol>
+          <div className="body"><ol className="refs">{REFS.map((r) => <li key={r.href}>{r.cite} <a href={r.href.startsWith('http') ? r.href : `${import.meta.env.BASE_URL}${r.href}`} target={r.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer noopener">Link</a></li>)}</ol>
           <p className="caption">Links open the publishers’ pages; nothing from this site, including the scans, is sent to them.</p></div>
         </details>
         </div>
@@ -192,6 +193,7 @@ export function About() {
           ))}
         </ul>
         <p className="project-line">{hasProject ? `${[PROJECT.course, PROJECT.institution, PROJECT.term].filter(Boolean).join(' · ')}${PROJECT.instructor ? ` · Instructor: ${PROJECT.instructor}` : ''}. ` : ''}{PROJECT_DESCRIPTION}</p>
+        <p className="project-line">Source code and notices: <a href={SITE.repository} target="_blank" rel="noreferrer noopener">github.com/Dhyey-Patel28/brainmets</a>. Live site: <a href={`${SITE.url}/`}>brainmets.vercel.app</a>.</p>
         {ACKNOWLEDGMENTS.length > 0 && <ul className="thanks">{ACKNOWLEDGMENTS.map((a) => <li key={a}>{a}</li>)}</ul>}
         <p className="caption">{AI_ASSISTANCE} Upstream authors retain attribution for the external models and weights.</p>
         </div>

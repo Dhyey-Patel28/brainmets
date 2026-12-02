@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "brainmets-explorer/case-manifest.schema.json",
+  "$id": "brainmets/case-manifest.schema.json",
   "title": "BrainMets Explorer case manifest v1",
   "type": "object",
   "required": ["schemaVersion", "generatedUtc", "cases"],

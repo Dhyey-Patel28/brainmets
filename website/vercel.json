@@ -4,6 +4,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build:demo",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/results", "destination": "/index.html" },
+    { "source": "/results/", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/about/", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

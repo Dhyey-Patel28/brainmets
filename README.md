@@ -1,5 +1,7 @@
 # Brain metastasis segmentation on pretreatment MRI
 
+**Live interactive website: [brainmets.vercel.app](https://brainmets.vercel.app/)** · Source: [github.com/Dhyey-Patel28/brainmets](https://github.com/Dhyey-Patel28/brainmets)
+
 Can multimodal MRI and separate supervision for tumor core and edema improve whole-tumor segmentation over a scratch U-Net and pretrained ResNet18 baselines? On the locked 30-patient test set, the multitask ResNet50 reached mean patient Dice **0.6367**. Small lesions remained difficult: only **11 of 24** annotated regions under 100 voxels reached 5% overlap.
 
 ## Data and method

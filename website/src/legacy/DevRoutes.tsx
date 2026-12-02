@@ -1,6 +1,6 @@
 /**
  * Development-only: the earlier research-dashboard pages, kept working for reference and for exercising the
- * synthetic fixtures. Reached at /#/dev/<page> in `npm run dev`; excluded from production builds.
+ * synthetic fixtures. Reached at /dev/<page> in `npm run dev`; excluded from production builds.
  * (The presentation-mode page, Present.tsx, is kept in this folder but intentionally not routed.)
  */
 import { Link, Route, Routes } from 'react-router-dom';

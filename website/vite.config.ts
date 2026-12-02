@@ -142,8 +142,8 @@ export default defineConfig(({ mode }) => {
   const demo = mode === 'demo';
   return {
     plugins: [react(), localOnlyCsp(), safePublicCopy({ allow: demo ? demoDistPaths() : undefined }), ...(demo ? [publicDemoData(), demoDataServer()] : [localPatientData()])],
-    // Relative base so dist/ also works from a plain static folder.
-    base: './',
+    // Absolute base: pages live at clean addresses (/results, /about), so assets and data are always requested from the root.
+    base: '/',
     server: { host: '127.0.0.1', port: 5173, strictPort: false },
     preview: { host: '127.0.0.1', port: 4173 },
     build: { chunkSizeWarningLimit: 2500, license: { fileName: 'licenses/bundled-software.txt' } },

@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { BrainMark } from './components/BrainMark';
+import { pageMeta, SITE } from './content/site';
 import { About } from './pages/About';
 import { Explore } from './pages/Explore';
 import { Results } from './pages/Results';
@@ -23,12 +24,20 @@ const DevRoutes = import.meta.env.DEV ? lazy(() => import('./legacy/DevRoutes'))
 export function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // a new page starts at the top
+  useEffect(() => { // title and canonical address follow the page
+    const { title, canonical } = pageMeta(pathname);
+    document.title = title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title);
+  }, [pathname]);
   const paper = pathname.startsWith('/results') || pathname.startsWith('/about');
   return (
     <div className={`app ${paper ? 'theme-paper' : 'theme-dark'} ${pathname === '/' ? 'is-explore' : ''}`}>
       <header className="topbar">
         <div className="topbar-inner">
-          <p className="tagline">Brain metastasis segmentation on MRI</p>
+          <p className="tagline">{SITE.tagline}</p>
           <NavLink to="/" className="brand" aria-label="BrainMets, home"><BrainMark size={30} />BrainMets</NavLink>
           <nav aria-label="Primary">
             <NavLink to="/" end>Explore</NavLink>
@@ -44,7 +53,7 @@ export function App() {
             <Route path="/results" element={<Results />} />
             <Route path="/about" element={<About />} />
             {DevRoutes && <Route path="/dev/*" element={<Suspense fallback={null}><DevRoutes /></Suspense>} />}
-            <Route path="*" element={<Explore />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Boundary>
       </main>

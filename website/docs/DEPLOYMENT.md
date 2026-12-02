@@ -1,5 +1,7 @@
 # Running, building and publishing the site
 
+Live site: <https://brainmets.vercel.app/> · Repository: <https://github.com/Dhyey-Patel28/brainmets>
+
 The same code produces three arrangements. They differ only in which scans are present.
 
 | | **Local viewer** | **Public demo** | **Data-excluded build** |
@@ -108,7 +110,7 @@ Static files and client-side rendering only: no functions, database, storage pro
 
 | Setting | Value |
 |---|---|
-| Root Directory | `website` (if the Git repository root is the parent folder) |
+| Root Directory | `website` (the Git repository root is the parent folder) |
 | Framework Preset | Vite |
 | Install Command | `npm ci` |
 | Build Command | `npm run build:demo` |
@@ -116,6 +118,8 @@ Static files and client-side rendering only: no functions, database, storage pro
 | Node.js version | 24.x (use the same major in the package and the dashboard) |
 | Environment variables | none |
 | Optional products (Analytics, Speed Insights, storage, databases) | off |
+
+**Clean addresses.** The app uses browser-history routing, so the pages are `/`, `/results` and `/about` and the viewer's state is in the query string (`case`, `mri`, `model`, `view`, `err`, `at`, `zoom`, `guide`). `vercel.json` rewrites exactly four addresses (`/results`, `/results/`, `/about`, `/about/`) to `/index.html`. There is deliberately no catch-all rewrite: a missing scan, a private path or a missing script returns a real 404 instead of the page. Old hash links (`/#/results`, `/#/?case=DEMO-02`) cannot be seen by a server, so the app rewrites them to the clean address when it starts (`src/lib/legacyUrl.ts`). The site is served from the domain root (`base: '/'`).
 
 `vercel.json` sets long-lived cache headers (hashed scripts: immutable for a year; data: one day with stale-while-revalidate; `manifest.json`: always revalidated) and a few security headers. `.vercelignore` keeps `private/`, `public/data/real/` and the generated patient-level file out of any `vercel` CLI upload; `demo-data/` is deliberately not excluded because the build needs it.
 

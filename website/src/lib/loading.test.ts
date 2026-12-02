@@ -8,7 +8,7 @@ import type { ByteSource } from './caseLoader';
 import { toBinary } from './metrics';
 import { parseNifti, writeNifti } from './nifti';
 import { BYTE_CACHE_LIMIT, byteCacheStats, CaseSession, clearByteCache, fetchSource, SessionClosedError } from './session';
-import { isExploreHash } from './viewerLoader';
+import { isExplorePath } from './viewerLoader';
 import { buildSyntheticBundle } from '../synthetic/syntheticCase';
 
 const bundle = buildSyntheticBundle();
@@ -105,8 +105,8 @@ describe('faster masks', () => {
 
 describe('the viewer chunk', () => {
   it('is wanted on Explore addresses only', () => {
-    for (const h of ['', '#', '#/', '#/?case=DEMO-02', '#/?view=coronal', '#/nothing']) expect(isExploreHash(h)).toBe(true);
-    for (const h of ['#/results', '#/about', '#/results?x=1', '#/dev/x']) expect(isExploreHash(h)).toBe(false);
+    for (const p of ['/', '/nothing']) expect(isExplorePath(p)).toBe(true);
+    for (const p of ['/results', '/results/', '/about', '/about/', '/dev/x']) expect(isExplorePath(p)).toBe(false);
   });
   it('is not part of the main bundle sources: nothing but the loader imports the library eagerly', () => {
     const panel = readFileSync(new URL('../components/ViewerPanel.tsx', import.meta.url), 'utf8');
@@ -127,8 +127,8 @@ describe('Vercel configuration (free Hobby plan: static files only)', () => {
   it('never sets Content-Encoding (the .nii.gz files are already gzip and are decoded by the page)', () => {
     expect(JSON.stringify(cfg)).not.toMatch(/Content-Encoding/i);
   });
-  it('uses no functions, rewrites to a server, crons or other paid products', () => {
-    for (const key of ['functions', 'crons', 'rewrites', 'redirects', 'regions', 'builds']) expect(cfg[key]).toBeUndefined();
+  it('uses no functions, crons, server redirects or other paid products (the only rewrites are the page addresses, see routing.test.tsx)', () => {
+    for (const key of ['functions', 'crons', 'redirects', 'regions', 'builds']) expect(cfg[key]).toBeUndefined();
     expect(cfg.outputDirectory).toBe('dist');
   });
 });
