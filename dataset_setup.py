@@ -44,8 +44,38 @@ def _candidate_bases():
 
 
 def locate_dataset(override=None):
-    from brainmets.data import locate_dataset as locate
-    return locate(override)
+    """Find the dataset folder by explicit path, saved path, env var, or known mounts.
+
+    Returns the OUTER PKG directory when possible. This is only path discovery;
+    dataset contents are checked separately in scan_cases().
+    """
+    requested = []
+    if override:
+        requested.append(('override', Path(override).expanduser()))
+    elif os.environ.get('BRAIN_METS_DATA_ROOT'):
+        requested.append(('environment variable', Path(os.environ['BRAIN_METS_DATA_ROOT']).expanduser()))
+    elif LOCAL_CONFIG.is_file():
+        try:
+            saved = json.loads(LOCAL_CONFIG.read_text(encoding='utf-8'))['dataset_root']
+            requested.append(('saved config', Path(saved).expanduser()))
+        except (OSError, ValueError, KeyError) as exc:
+            print('Note: ignoring unreadable config.local.json:', exc)
+
+    for source, root in requested:
+        if root.is_dir():
+            return root.resolve()
+        print(f'Note: {source} dataset path not found: {root}')
+
+    for candidate in _candidate_bases():
+        if candidate.is_dir():
+            return candidate.resolve()
+
+    raise FileNotFoundError(
+        'Cannot find the shared dataset automatically. In JupyterLab, navigate to the '
+        'PKG - Pretreat-MetsToBrain-Masks folder, right-click it and copy its full '
+        'filesystem path. In the notebook, set DATASET_ROOT = "/actual/path". '
+        f'Current working directory: {Path.cwd()} | Home: {Path.home()}'
+    )
 
 
 def show_tree(root, depth=2, max_items=8):
@@ -151,8 +181,28 @@ def save_root(root):
 
 
 def read_pair(root, row):
-    from brainmets.data import read_pair as read
-    return read(root, row)
+    """Canonical (RAS) 3D arrays and matching affine; don't modify original files."""
+    import nibabel as nib
+    import numpy as np
+    root = Path(root)
+    image_file = root / row['flair_path']
+    label_file = root / row['mask_path']
+    image = nib.as_closest_canonical(nib.load(str(image_file)))
+    segmentation = nib.as_closest_canonical(nib.load(str(label_file)))
+    if image.ndim != 3 or segmentation.ndim != 3 or image.shape != segmentation.shape:
+        raise ValueError(f'Image/mask shape mismatch: {image.shape} vs {segmentation.shape}')
+    if not np.allclose(image.affine, segmentation.affine, atol=1e-3, rtol=1e-4):
+        raise ValueError(f'Image/mask world coordinate mismatch for {row["patient_id"]}')
+    x = np.asarray(image.dataobj, dtype=np.float32)
+    y_raw = np.asarray(segmentation.dataobj)
+    if not np.isfinite(y_raw).all() or not np.allclose(y_raw, np.rint(y_raw), atol=1e-3):
+        raise ValueError('Noninteger or invalid segmentation mask labels')
+    y_raw = np.rint(y_raw).astype(np.int16)
+    ids = np.unique(y_raw)
+    if not np.isin(ids, [0, 1, 2, 3]).all():
+        raise ValueError(f'Unexpected labels: {ids.tolist()}')
+    binary = y_raw != 0
+    return x, y_raw, binary
 
 
 def main():

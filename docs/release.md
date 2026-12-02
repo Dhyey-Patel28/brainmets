@@ -1,0 +1,19 @@
+# Local release inventory
+
+The release candidate combines the published early-notebook history and the independent later research archive. The original working records remain local.
+
+| Disposition | Files | Reason |
+|---|---|---|
+| Include | `brainmets/*.py`, `dataset_setup.py`, `starter.py` | Project implementation and dataset discovery. These contain generic paths and label conventions. No case images, weights or patient rows are embedded. |
+| Include | `README.md`, `docs/{experiments,reproducibility,references,verification,release}.md`, the two requirements files and `.gitignore` | Methods, aggregate results, environment and provenance. Paths under `data/` describe locations in the private archive. |
+| Include | `tools/verify_archive.py`, `tests/test_*.py` | Synthetic fixtures and checks that read a separately supplied local archive. Digests and file names identify records without distributing the records. |
+| Private | All 51 root notebooks | 44 contain PNG outputs, totaling 149 PNG representations. A case-ID pattern appears in 47 notebook files, including 25 with IDs in cell source. Rich output can also hold tables, paths and widget state. Every original stays intact. |
+| Private | Contents of `data/` except the empty `.gitkeep`, `archive_inventory.json`, `docs/training.log` | Patient assignments, per-case measurements, filenames, diagnostic images, intermediate caches, provenance and logs. Aggregate CSVs also remain local to keep the immutable research archive together. |
+| Separate permission review | Vendored code and environment fragments under `data/optimization_46/` and `data/optimization_49/`, generated external-model workers and failed attempts under `data/optimization_50/` | The presence of a local copy or public upstream repository does not establish redistribution rights for the full bundle, associated weights or patient-derived results. Upstream credits are in the references. |
+| Private infrastructure | NIfTI outside the demo allowlist, DICOM, original and pretrained weights, temporary downloads, local dataset configuration, credentials, environments, caches and build outputs | These files can contain medical data, private paths, credentials or large third-party artifacts. The review backup and its patient-level baseline inventory remain outside the repository. |
+| Include | `notebooks/`, `experiments/`, `check_project.py`, `requirements.txt`, research tests and reference definitions | Source-only early notebooks, NB51 export, NB52 component-aware package and the two discontinued NB53 packages. Zero saved outputs in the release notebooks. |
+| Include | Website source, schema, scripts, settings, public notices and `demo-data/` | Eight curated cases, 76 NIfTI files and one manifest verified against the SHA-256 allowlist. Git preserves their exact bytes. Two Met-Seg overlays and one M2FTrans overlay remain in the local research archive. See the [release and publication conditions](../website/docs/DEPLOYMENT.md). |
+| Private | `research-private/session-notebooks/`, website private exports, ZIP, identifier map, screenshots, patient rows and local dependencies | Preserve execution evidence and originals on the authorized machine. |
+| Exclude | Build outputs, temporary release checkouts, local environment settings, notebooks with outputs, archive ZIP duplicates | A clean release rebuilds the website from the tracked inputs. |
+
+The ignore rules default to excluding files and expose only named documentation and reviewed source directories. Review any future change to those rules together with the staged diff. Before publishing, the team should approve the candidate contents and any desired project license. A future release of executed notebooks, images, patient-level metadata or external weights requires a separate permissions decision. No data or software license is granted here on behalf of upstream authors.

@@ -1,4 +1,5 @@
 """Load project state dictionaries without modifying checkpoint files."""
+
 from contextlib import nullcontext
 import torch
 
@@ -8,6 +9,7 @@ def load_checkpoint(path, map_location='cpu'):
     safe_globals = getattr(torch.serialization, 'safe_globals', None)
     if safe_globals is not None:
         from torch.torch_version import TorchVersion
+
         context = safe_globals([TorchVersion])
     else:
         context = nullcontext()

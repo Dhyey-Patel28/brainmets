@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+# The authorized local export and anything derived from it that has not been verified for publication.
+# The only scans that may be committed are the allowlisted files in demo-data/ (see demo-data/ALLOWLIST.json).
+public/data/real/
+public/private/
+private/
+# Generated from ../data by scripts/build-research-data.mjs (regenerated on dev/build/test)
+src/data/research.generated.json
+public/figures/research/

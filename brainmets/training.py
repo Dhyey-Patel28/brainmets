@@ -1,4 +1,5 @@
 """Small training operations shared by the 2D notebook loops."""
+
 import torch
 
 

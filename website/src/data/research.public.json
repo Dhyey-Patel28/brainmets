@@ -1,0 +1,309 @@
+{
+ "schemaVersion": 1,
+ "kind": "aggregate-only",
+ "split": {
+  "train": 140,
+  "validation": 30,
+  "test": 30
+ },
+ "models": [
+  {
+   "id": "scratch",
+   "name": "Scratch U-Net",
+   "short": "Scratch",
+   "grid": "resized 160×160 (validation); native canonical grid (test)",
+   "trained": "from scratch"
+  },
+  {
+   "id": "frozen",
+   "name": "Frozen ResNet18 U-Net",
+   "short": "Frozen R18",
+   "grid": "resized 160×160 (validation); native canonical grid (test)",
+   "trained": "frozen ImageNet encoder"
+  },
+  {
+   "id": "finetuned",
+   "name": "Fine-tuned ResNet18 U-Net",
+   "short": "Fine-tuned R18",
+   "grid": "resized 160×160 (validation); native canonical grid (test)",
+   "trained": "fine-tuned ImageNet encoder"
+  },
+  {
+   "id": "proposed",
+   "name": "Proposed ResNet50",
+   "short": "Proposed R50",
+   "grid": "native canonical grid (NB24 parity validation and test)",
+   "trained": "multimodal T2-FLAIR + T1c + T2w, multitask core/edema"
+  }
+ ],
+ "lock": {
+  "status": "COMPLETE - do not rerun",
+  "epoch": 6,
+  "auxBlend": 0.25,
+  "threshold": 0.5,
+  "validationDiceBeforeTest": 0.606392234708917,
+  "comparisonMetric": "patient mean whole tumor Dice/IoU on native canonical segmentation grid",
+  "regionMetricNote": "Connected annotation regions are not clinically validated distinct tumors; minimum overlap 5 percent, not center-distance recall.",
+  "testDataTuningPerformed": false
+ },
+ "official": [
+  {
+   "model": "scratch",
+   "name": "Scratch U-Net",
+   "meanDice": 0.43895329977688,
+   "meanIou": 0.34934426415156666,
+   "medianDice": 0.5575011692407101,
+   "zeroDice": 10,
+   "nearZeroDice": 10,
+   "totalFp": 343620,
+   "totalFn": 436585,
+   "regions": 108,
+   "regionsCovered": 37,
+   "smallRegions": 24,
+   "smallCovered": 0,
+   "nPatients": 30,
+   "dice95": [
+    0.3105649402460182,
+    0.5647172783366579
+   ]
+  },
+  {
+   "model": "frozen",
+   "name": "Frozen ResNet18 U-Net",
+   "meanDice": 0.5177698758779168,
+   "meanIou": 0.4276131296814752,
+   "medianDice": 0.6948163926917308,
+   "zeroDice": 7,
+   "nearZeroDice": 7,
+   "totalFp": 347150,
+   "totalFn": 271616,
+   "regions": 108,
+   "regionsCovered": 48,
+   "smallRegions": 24,
+   "smallCovered": 1,
+   "nPatients": 30,
+   "dice95": [
+    0.3821047469528604,
+    0.6437361506960281
+   ]
+  },
+  {
+   "model": "finetuned",
+   "name": "Fine-tuned ResNet18 U-Net",
+   "meanDice": 0.5268112119442302,
+   "meanIou": 0.4354505587798924,
+   "medianDice": 0.7362829083274951,
+   "zeroDice": 6,
+   "nearZeroDice": 7,
+   "totalFp": 427284,
+   "totalFn": 222495,
+   "regions": 108,
+   "regionsCovered": 51,
+   "smallRegions": 24,
+   "smallCovered": 1,
+   "nPatients": 30,
+   "dice95": [
+    0.3938029841510445,
+    0.6521970721514556
+   ]
+  },
+  {
+   "model": "proposed",
+   "name": "Proposed ResNet50",
+   "meanDice": 0.6366638500328927,
+   "meanIou": 0.5236599530407606,
+   "medianDice": 0.7537195919600994,
+   "zeroDice": 0,
+   "nearZeroDice": 2,
+   "totalFp": 325712,
+   "totalFn": 164324,
+   "regions": 108,
+   "regionsCovered": 84,
+   "smallRegions": 24,
+   "smallCovered": 11,
+   "nPatients": 30,
+   "dice95": [
+    0.52844617446742,
+    0.7357122913317651
+   ]
+  }
+ ],
+ "sizeGroups": [
+  {
+   "id": "g1",
+   "label": "100–999 voxels",
+   "nPatients": 5,
+   "meanDice": {
+    "scratch": 0,
+    "frozen": 0.018138241779311667,
+    "finetuned": 0.039250425894378195,
+    "proposed": 0.3377189600720441
+   }
+  },
+  {
+   "id": "g2",
+   "label": "1,000–9,999 voxels",
+   "nPatients": 9,
+   "meanDice": {
+    "scratch": 0.15963226581000456,
+    "frozen": 0.28064577833830967,
+    "finetuned": 0.2900396528508719,
+    "proposed": 0.43530712436184366
+   }
+  },
+  {
+   "id": "g3",
+   "label": "10,000+ voxels",
+   "nPatients": 16,
+   "meanDice": {
+    "scratch": 0.7332442875635226,
+    "frozen": 0.8072870663997599,
+    "finetuned": 0.812357959574823,
+    "proposed": 0.8433472863356232
+   }
+  }
+ ],
+ "paired": [
+  {
+   "baseline": "scratch",
+   "meanGain": 0.19771055025601272,
+   "ci": [
+    0.1240500633375973,
+    0.2780405660519773
+   ],
+   "better": 29,
+   "tied": 0,
+   "worse": 1
+  },
+  {
+   "baseline": "frozen",
+   "meanGain": 0.11889397415497602,
+   "ci": [
+    0.05327790172977679,
+    0.19280166777410754
+   ],
+   "better": 25,
+   "tied": 0,
+   "worse": 5
+  },
+  {
+   "baseline": "finetuned",
+   "meanGain": 0.1098526380886626,
+   "ci": [
+    0.04752602133347392,
+    0.17867639475052013
+   ],
+   "better": 24,
+   "tied": 0,
+   "worse": 6
+  }
+ ],
+ "hyperparameters": [
+  {
+   "config": "A",
+   "encoderLr": 0.00001,
+   "decoderLr": 0.0001,
+   "positiveWeight": 3,
+   "loss": "BCE + Dice",
+   "validationDice": 0.5748382732493831,
+   "validationIou": 0.4774061878564794
+  },
+  {
+   "config": "B",
+   "encoderLr": 0.00001,
+   "decoderLr": 0.0003,
+   "positiveWeight": 3,
+   "loss": "BCE + Dice",
+   "validationDice": 0.5680597864976671,
+   "validationIou": 0.4720310326672149
+  },
+  {
+   "config": "C",
+   "encoderLr": 0.00001,
+   "decoderLr": 0.0001,
+   "positiveWeight": 5,
+   "loss": "BCE + Dice",
+   "validationDice": 0.5742098736508215,
+   "validationIou": 0.4753191170846879
+  },
+  {
+   "config": "D",
+   "encoderLr": 0.00001,
+   "decoderLr": 0.0001,
+   "positiveWeight": 3,
+   "loss": "BCE + focal Tversky",
+   "validationDice": 0.5692799837065291,
+   "validationIou": 0.46873748626489975
+  }
+ ],
+ "exploratory": [
+  {
+   "id": "nb27ref",
+   "label": "NB27 reference (fixed) in NB29",
+   "dice": 0.6370916061229156,
+   "iou": 0.5360914974300621,
+   "zero": 4,
+   "role": "reference"
+  },
+  {
+   "id": "nb29",
+   "label": "NB29 filtered_15",
+   "dice": 0.640210704396558,
+   "iou": 0.5394398788015301,
+   "zero": 4,
+   "role": "selected among 60 methods on reused validation data"
+  },
+  {
+   "id": "nb41",
+   "label": "NB41 patch ranker",
+   "dice": 0.6440411001105809,
+   "iou": null,
+   "zero": null,
+   "role": "selected on reused validation data",
+   "delta": 0.0038283929695866895,
+   "ci": [
+    -0.00777531875125986,
+    0.017643727594381226
+   ],
+   "improved": 6,
+   "worse": 21
+  },
+  {
+   "id": "nb42",
+   "label": "NB42 candidate refinement",
+   "dice": 0.6442930894936184,
+   "iou": null,
+   "zero": null,
+   "role": "selected on reused validation data",
+   "delta": 0.00025198938303741075,
+   "ci": [
+    -0.009243001064026013,
+    0.007665755946301085
+   ],
+   "improved": 23,
+   "worse": 3
+  },
+  {
+   "id": "nb45",
+   "label": "NB45 4-modality 3D (refit on 140)",
+   "dice": 0.5409360082878686,
+   "iou": 0.4449883677775804,
+   "zero": null,
+   "role": "validation only; worse than NB29 reference",
+   "delta": -0.09928208148458981,
+   "ci": [
+    -0.1521367284523878,
+    -0.053199437354669796
+   ],
+   "improved": 2,
+   "worse": 24
+  }
+ ],
+ "provenance": {
+  "bootstrap": {
+   "resamples": 5000,
+   "seed": 2026,
+   "source": "final_report_25/report_manifest.json"
+  }
+ }
+}

@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "generatedUtc": "2026-11-28T23:48:42Z",
+  "cases": [
+    {
+      "id": "DEMO-01",
+      "partition": "val",
+      "description": "Strong segmentation",
+      "tags": [
+        "success"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        -120,
+        0,
+        1,
+        0,
+        -129,
+        0,
+        0,
+        1,
+        -68,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-01/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-01/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-01/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-01/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-01/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-01/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-01/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-01/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-01/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-01/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        28.0549248235655,
+        -59.24087143295489,
+        16
+      ]
+    },
+    {
+      "id": "DEMO-02",
+      "partition": "val",
+      "description": "Improvement over a simpler baseline",
+      "tags": [
+        "model comparison"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        239,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-02/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-02/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-02/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-02/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-02/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-02/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-02/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-02/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-02/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-02/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        106.70325846251187,
+        316.4444795950649,
+        42
+      ]
+    },
+    {
+      "id": "DEMO-03",
+      "partition": "val",
+      "description": "Multiple annotated regions, including tiny lesions",
+      "tags": [
+        "multiple lesions"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        239,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-03/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-03/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-03/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-03/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-03/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-03/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-03/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-03/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-03/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-03/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        138.3090909090909,
+        320.8181818181818,
+        18
+      ]
+    },
+    {
+      "id": "DEMO-04",
+      "partition": "val",
+      "description": "Small tumor burden",
+      "tags": [
+        "small tumor"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        -120,
+        0,
+        1,
+        0,
+        -129,
+        0,
+        0,
+        1,
+        -68,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-04/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-04/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-04/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-04/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-04/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-04/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-04/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-04/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-04/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-04/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        53.64130434782609,
+        -42.54347826086956,
+        9
+      ]
+    },
+    {
+      "id": "DEMO-05",
+      "partition": "val",
+      "description": "Incomplete segmentation and a small separate region",
+      "tags": [
+        "undersegmentation"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        239,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-05/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-05/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-05/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-05/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-05/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-05/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-05/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-05/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-05/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-05/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        157.95101351351352,
+        311.6537162162162,
+        32
+      ]
+    },
+    {
+      "id": "DEMO-06",
+      "partition": "val",
+      "description": "Difficult case with substantial false-positive volume",
+      "tags": [
+        "false positives"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        -120,
+        0,
+        1,
+        0,
+        -129,
+        0,
+        0,
+        1,
+        -68,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-06/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-06/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-06/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-06/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "scratch",
+          "name": "Scratch U-Net",
+          "notebook": "03",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 25, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-06/pred_scratch.nii.gz"
+        },
+        {
+          "id": "frozen",
+          "name": "Frozen ResNet18 U-Net",
+          "notebook": "05",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 24, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-06/pred_frozen.nii.gz"
+        },
+        {
+          "id": "finetuned",
+          "name": "Fine-tuned ResNet18 U-Net",
+          "notebook": "06",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 1, 160 pixel model input",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-06/pred_finetuned.nii.gz"
+        },
+        {
+          "id": "proposed",
+          "name": "Proposed ResNet50",
+          "notebook": "20",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.5,
+          "recipe": "Epoch 6, 240 pixel model input, auxiliary blend 0.25",
+          "note": "New validation-case inference for the viewer using the locked Notebook 24 recipe; not a test result.",
+          "path": "cases/DEMO-06/pred_proposed.nii.gz"
+        },
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "29",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "filtered_15: 18-connected components, minimum 15 voxels; fixed probability blend",
+          "note": "New display inference on exploratory validation patient; not a held-out test result.",
+          "path": "cases/DEMO-06/pred_nb29.nii.gz"
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-06/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        38.19999999999999,
+        27.26666666666668,
+        35
+      ]
+    },
+    {
+      "id": "DEMO-07",
+      "partition": "train",
+      "description": "External model predictions miss the annotated tumor",
+      "tags": [
+        "external transfer"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        -120,
+        0,
+        1,
+        0,
+        -129,
+        0,
+        0,
+        1,
+        -68,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-07/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-07/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-07/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-07/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "47",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "NB29 filtered_15 reconstruction",
+          "note": "Cached training-partition pilot, in-sample reference.",
+          "savedMetric": {
+            "dice": 0.6093189964157706,
+            "iou": 0.4381443298969072,
+            "source": "Notebook 47 case record"
+          },
+          "path": "cases/DEMO-07/pred_nb29.nii.gz"
+        },
+        {
+          "id": "metseg",
+          "name": "Met-Seg",
+          "notebook": "46",
+          "target": "core",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary core-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.99,
+          "recipe": "Published HRNetV2 threshold 0.99",
+          "note": "Core-target transfer pilot; not comparable to whole-tumor Dice. The overlay is withheld from this release pending redistribution clearance.",
+          "savedMetric": {
+            "dice": 0.6031746031746031,
+            "iou": 0.4318181818181818,
+            "source": "Notebook 46 case record"
+          }
+        },
+        {
+          "id": "hdbm_slim",
+          "name": "HD-BM Slim",
+          "notebook": "49",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Fold 0, no TTA",
+          "note": "Training-partition transfer pilot; not the full published ensemble.",
+          "savedMetric": {
+            "dice": 0,
+            "iou": 0,
+            "source": "Notebook 49 case record"
+          },
+          "path": "cases/DEMO-07/pred_hdbm_slim.nii.gz"
+        },
+        {
+          "id": "hdbm_normal",
+          "name": "HD-BM Full",
+          "notebook": "49",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Fold 0, no TTA",
+          "note": "Training-partition transfer pilot; not the full published ensemble.",
+          "savedMetric": {
+            "dice": 0,
+            "iou": 0,
+            "source": "Notebook 49 case record"
+          },
+          "path": "cases/DEMO-07/pred_hdbm_normal.nii.gz"
+        },
+        {
+          "id": "mmformer",
+          "name": "mmFormer",
+          "notebook": "50",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Public 2018 glioma checkpoint, no TTA",
+          "note": "Cached prediction unavailable or failed verification."
+        },
+        {
+          "id": "m2ftrans",
+          "name": "M2FTrans",
+          "notebook": "50",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Public 2018 glioma checkpoint, no TTA",
+          "note": "Training-partition cross-dataset transfer pilot. The overlay is withheld from this release pending redistribution clearance.",
+          "savedMetric": {
+            "dice": 0,
+            "iou": 0,
+            "source": "Notebook 50 case record"
+          }
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-07/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        24.63157894736841,
+        -28.10526315789474,
+        50
+      ]
+    },
+    {
+      "id": "DEMO-08",
+      "partition": "train",
+      "description": "External transfer produces substantial excess predictions",
+      "tags": [
+        "external transfer"
+      ],
+      "origin": "research",
+      "shape": [
+        240,
+        240,
+        155
+      ],
+      "affine": [
+        1,
+        0,
+        0,
+        -120,
+        0,
+        1,
+        0,
+        -129,
+        0,
+        0,
+        1,
+        -68,
+        0,
+        0,
+        0,
+        1
+      ],
+      "modalities": [
+        {
+          "key": "t1n",
+          "label": "T1 native",
+          "path": "cases/DEMO-08/t1n.nii.gz"
+        },
+        {
+          "key": "t1c",
+          "label": "T1 post-contrast",
+          "path": "cases/DEMO-08/t1c.nii.gz"
+        },
+        {
+          "key": "t2w",
+          "label": "T2-weighted",
+          "path": "cases/DEMO-08/t2w.nii.gz"
+        },
+        {
+          "key": "t2f",
+          "label": "T2-FLAIR",
+          "path": "cases/DEMO-08/t2f.nii.gz"
+        }
+      ],
+      "models": [
+        {
+          "id": "nb29",
+          "name": "Multimodel ensemble",
+          "notebook": "47",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.35,
+          "recipe": "NB29 filtered_15 reconstruction",
+          "note": "Cached training-partition pilot, in-sample reference.",
+          "savedMetric": {
+            "dice": 0.32261075887821383,
+            "iou": 0.19232909748631852,
+            "source": "Notebook 47 case record"
+          },
+          "path": "cases/DEMO-08/pred_nb29.nii.gz"
+        },
+        {
+          "id": "metseg",
+          "name": "Met-Seg",
+          "notebook": "46",
+          "target": "core",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary core-tumour Dice/IoU on the exported native volume",
+          "threshold": 0.99,
+          "recipe": "Published HRNetV2 threshold 0.99",
+          "note": "Core-target transfer pilot; not comparable to whole-tumor Dice. The overlay is withheld from this release pending redistribution clearance.",
+          "savedMetric": {
+            "dice": 0.6835443037974683,
+            "iou": 0.5192307692307693,
+            "source": "Notebook 46 case record"
+          }
+        },
+        {
+          "id": "hdbm_slim",
+          "name": "HD-BM Slim",
+          "notebook": "49",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Fold 0, no TTA",
+          "note": "Training-partition transfer pilot; not the full published ensemble.",
+          "savedMetric": {
+            "dice": 0.09780835520249663,
+            "iou": 0.051418770274805174,
+            "source": "Notebook 49 case record"
+          },
+          "path": "cases/DEMO-08/pred_hdbm_slim.nii.gz"
+        },
+        {
+          "id": "hdbm_normal",
+          "name": "HD-BM Full",
+          "notebook": "49",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Fold 0, no TTA",
+          "note": "Training-partition transfer pilot; not the full published ensemble.",
+          "savedMetric": {
+            "dice": 0.09359495202696862,
+            "iou": 0.04909499800500562,
+            "source": "Notebook 49 case record"
+          },
+          "path": "cases/DEMO-08/pred_hdbm_normal.nii.gz"
+        },
+        {
+          "id": "mmformer",
+          "name": "mmFormer",
+          "notebook": "50",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Public 2018 glioma checkpoint, no TTA",
+          "note": "Cached prediction unavailable or failed verification."
+        },
+        {
+          "id": "m2ftrans",
+          "name": "M2FTrans",
+          "notebook": "50",
+          "target": "whole",
+          "scoreGrid": "native",
+          "metricDefinition": "Binary whole-tumour Dice/IoU on the exported native volume",
+          "recipe": "Public 2018 glioma checkpoint, no TTA",
+          "note": "Cached prediction unavailable or failed verification."
+        }
+      ],
+      "annotation": {
+        "path": "cases/DEMO-08/annotation.nii.gz",
+        "labelMap": {
+          "1": "necrotic / non-enhancing core",
+          "2": "peritumoral edema",
+          "3": "enhancing tumour"
+        },
+        "wholeTumor": "nonzero"
+      },
+      "suggestedWorldCoordinate": [
+        -44.71559633027523,
+        -53.773700305810394,
+        -14
+      ]
+    }
+  ]
+}

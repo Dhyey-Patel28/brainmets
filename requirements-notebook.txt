@@ -1,1 +1,4 @@
--r requirements.txt
+numpy>=1.24
+nibabel>=5.1
+matplotlib>=3.7
+ipywidgets>=8

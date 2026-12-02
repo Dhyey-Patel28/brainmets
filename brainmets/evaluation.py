@@ -1,21 +1,30 @@
 """Existing resized-grid and native-grid notebook metrics."""
+
 import numpy as np
 from scipy.ndimage import label as connected_components
 
-def binary_metrics(pred,reference):
-    p=pred.bool();y=reference.bool()
-    inter=int((p&y).sum().item());pc=int(p.sum().item());yc=int(y.sum().item())
-    union=pc+yc-inter
-    return dict(dice=(1. if pc+yc==0 else 2*inter/(pc+yc)),
-                iou=(1. if union==0 else inter/union),pred_voxels=pc,truth_voxels=yc)
+
+def binary_metrics(pred, reference):
+    prediction = pred.bool()
+    target = reference.bool()
+    intersection = int((prediction & target).sum().item())
+    predicted = int(prediction.sum().item())
+    annotated = int(target.sum().item())
+    total = predicted + annotated
+    union = total - intersection
+    return dict(
+        dice=1.0 if total == 0 else 2 * intersection / total,
+        iou=1.0 if union == 0 else intersection / union,
+        pred_voxels=predicted,
+        truth_voxels=annotated,
+    )
 
 
 def native_metrics(pred, truth):
     inter = int((pred & truth).sum())
     total = int(pred.sum()) + int(truth.sum())
     union = int((pred | truth).sum())
-    return (1.0 if total == 0 else 2 * inter / total,
-            1.0 if union == 0 else inter / union)
+    return (1.0 if total == 0 else 2 * inter / total, 1.0 if union == 0 else inter / union)
 
 
 def overlap_component_stats(pred, truth):
@@ -27,5 +36,6 @@ def overlap_component_stats(pred, truth):
     detected = sum(bool(np.any(pred[gt_cc == k])) for k in range(1, gt_n + 1))
     fp_components = sum(not np.any(truth[pred_cc == k]) for k in range(1, pred_n + 1))
     return int(gt_n), int(detected), int(fp_components)
+
 
 overlap_components = overlap_component_stats

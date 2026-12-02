@@ -1,0 +1,16 @@
+export const siteRoot: string;
+export const DEMO_DIR: string;
+export const ALLOWLIST_NAME: string;
+export const DEMO_URL_PREFIX: string;
+export const NOTICE_PATH: string;
+export const withheldOverlays: ReadonlySet<string>;
+export const PATH_RULE: RegExp;
+export const EXPORT_DESCRIPTION: string;
+export function sha256(bytes: Uint8Array | Buffer): string;
+export function posix(p: string): string;
+export function listFiles(dir: string, base?: string): string[];
+export function readAllowlist(dir?: string): { notice?: string; license?: string; dataset?: string; files: { path: string; bytes: number; sha256: string }[] } | null;
+export function allowedPaths(dir?: string): Set<string>;
+export function readNifti(bytes: Uint8Array | Buffer): { info: Record<string, any>; hdr: Buffer; data: ArrayLike<number> | null };
+export function decoded(n: { info: Record<string, any>; data: ArrayLike<number> | null }): ArrayLike<number>;
+export function verifyDemoData(dir?: string): { problems: string[]; summary: { files: number; bytes: number; cases: number; largest: { path: string; bytes: number } }; manifest?: any };

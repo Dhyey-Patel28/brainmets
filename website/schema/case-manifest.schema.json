@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "brainmets-explorer/case-manifest.schema.json",
+  "title": "BrainMets Explorer case manifest v1",
+  "type": "object",
+  "required": ["schemaVersion", "generatedUtc", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedUtc": { "type": "string", "minLength": 1 },
+    "basePath": { "type": "string" },
+    "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "niftiPath": {
+      "type": "string",
+      "description": "Relative, forward-slash path ending .nii or .nii.gz; no URL scheme, no leading slash, no '..' segment.",
+      "pattern": "^(?![A-Za-z]+:)(?![/\\\\])(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).*\\.[nN][iI][iI](\\.[gG][zZ])?$"
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "partition", "origin", "description", "modalities", "annotation", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "not": { "pattern": "BraTS|MET-\\d{3,}|\\d{5}-\\d{3}" }, "description": "Anonymous demo ID; original patient identifiers are rejected." },
+        "partition": { "enum": ["train", "val", "test", "synthetic"] },
+        "origin": { "enum": ["research", "synthetic"] },
+        "description": { "type": "string", "minLength": 1 },
+        "modalities": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["key", "label", "path"], "additionalProperties": false,
+            "properties": {
+              "key": { "enum": ["t1n", "t1c", "t2w", "t2f"] },
+              "label": { "type": "string", "minLength": 1 },
+              "path": { "$ref": "#/$defs/niftiPath" }
+            }
+          }
+        },
+        "annotation": {
+          "type": "object", "required": ["path", "labelMap", "wholeTumor"], "additionalProperties": false,
+          "properties": {
+            "path": { "$ref": "#/$defs/niftiPath" },
+            "labelMap": { "type": "object", "additionalProperties": { "type": "string" } },
+            "wholeTumor": { "const": "nonzero" }
+          }
+        },
+        "models": { "type": "array", "items": { "$ref": "#/$defs/model" } },
+        "suggestedWorldCoordinate": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "shape": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 3, "maxItems": 3 },
+        "affine": { "type": "array", "items": { "type": "number" }, "minItems": 16, "maxItems": 16 },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "origin": { "const": "synthetic" } }, "required": ["origin"] }, "then": { "properties": { "partition": { "const": "synthetic" }, "models": { "items": { "required": ["note"] } } } } },
+        { "if": { "properties": { "origin": { "const": "research" } }, "required": ["origin"] }, "then": { "properties": { "partition": { "enum": ["train", "val", "test"] } } } }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": ["id", "name", "notebook", "target", "scoreGrid", "metricDefinition"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "notebook": { "type": "string", "minLength": 1 },
+        "target": { "enum": ["whole", "core", "enhancing", "edema"] },
+        "path": { "$ref": "#/$defs/niftiPath" },
+        "scoreGrid": { "enum": ["native", "resized-160", "resized-240"] },
+        "metricDefinition": { "type": "string", "minLength": 1 },
+        "threshold": { "type": "number" },
+        "recipe": { "type": "string" },
+        "note": { "type": "string" },
+        "savedMetric": {
+          "type": "object", "required": ["dice", "source"], "additionalProperties": false,
+          "properties": {
+            "dice": { "type": "number", "minimum": 0, "maximum": 1 },
+            "iou": { "type": "number", "minimum": 0, "maximum": 1 },
+            "source": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

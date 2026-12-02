@@ -1,0 +1,8 @@
+# Published data are hashed byte for byte (demo-data/ALLOWLIST.json): Git must never change line endings in them,
+# whatever core.autocrlf is set to on a machine.
+demo-data/** -text -diff
+*.nii.gz binary
+*.nii binary
+*.gz binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,53 @@
+{
+  "name": "brainmets-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Research website for the brain metastasis segmentation project: a local viewer for real MRI exports, a public demonstration with eight allowlisted cases, and a build without any scans.",
+  "type": "module",
+  "scripts": {
+    "prepare:data": "node scripts/build-research-data.mjs",
+    "predev": "node scripts/build-research-data.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "prebuild": "node scripts/build-research-data.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/check-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "start": "npm run build && npm run preview",
+    "viewer": "npm run build && npm run preview",
+    "typecheck": "tsc --noEmit",
+    "pretest": "node scripts/build-research-data.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm test && npm run build",
+    "sync:patient-figures": "node scripts/sync-patient-figures.mjs",
+    "optimize:data": "node scripts/optimize-real-data.mjs",
+    "demo:build": "node scripts/build-demo-data.mjs",
+    "demo:verify": "node scripts/verify-demo-data.mjs",
+    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 5173",
+    "prebuild:demo": "node scripts/build-research-data.mjs",
+    "build:demo": "tsc --noEmit && vite build --mode demo && node scripts/check-dist.mjs --demo",
+    "preview:demo": "vite preview --mode demo --host 127.0.0.1 --port 4173",
+    "verify:demo": "npm run typecheck && npm test && npm run build:demo"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@niivue/niivue": "^0.69.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "ajv": "^8.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

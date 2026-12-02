@@ -1,58 +1,47 @@
-# Brain metastasis MRI segmentation
+# Brain metastasis segmentation on pretreatment MRI
 
-Research notebooks and data utilities for the brain metastasis segmentation project. Reported experiment metrics are validation results; the held-out test set remains reserved. The 3D MONAI experiment has no saved completed run.
+Can multimodal MRI and separate supervision for tumor core and edema improve whole-tumor segmentation over a scratch U-Net and pretrained ResNet18 baselines? On the locked 30-patient test set, the multitask ResNet50 reached mean patient Dice **0.6367**. Small lesions remained difficult: only **11 of 24** annotated regions under 100 voxels reached 5% overlap.
 
-## Multimodal ResNet50 configurations
+## Data and method
 
-Configurations A–D have been completed. Their recorded mean Dice scores are **validation metrics**, not held-out test results:
+The TCIA PRETREAT-METSTOBRAIN-MASKS collection contains 200 patients with four MRI sequences: precontrast T1 (T1n), postcontrast T1 (T1c), T2-weighted MRI (T2w), and FLAIR (T2f). The original assignment is patient-level: **140 training, 30 validation and 30 test**. All slices from a patient stay in the same partition. [TCIA collection](https://www.cancerimagingarchive.net/collection/pretreat-metstobrain-masks/)
 
-| Configuration | Status | Mean validation Dice |
-| --- | --- | ---: |
-| A | Completed | 0.5748 |
-| B | Completed | 0.5681 |
-| C | Completed | 0.5742 |
-| D | Completed on JupyterHub | 0.5693 |
+The three baselines use FLAIR: a scratch U-Net, a U-Net with a frozen ImageNet ResNet18 encoder, and a ResNet18 U-Net with selected encoder stages fine-tuned. The proposed model starts from a 240-pixel multimodal ResNet50 U-Net. It takes FLAIR, T1c and T2w in that order. Its targets are whole tumor (all nonzero labels), core (necrosis and enhancing tumor, labels 1 and 3), and edema (label 2). Training samples both full slices and lesion-focused crops. At inference the model combines the whole-tumor probability with the probabilistic union of its core and edema heads.
 
-Configuration A has the highest recorded mean validation Dice among these four. The executed JupyterHub notebook records the D value and is preserved in the local backup; its per-patient result files and checkpoints are not supplied here. These single-run validation figures are not a substitute for a standardized final evaluation.
+Notebook 12 compared the multimodal training configurations on the same validation patients. Configuration A scored 0.5748 Dice. Increasing decoder learning rate from 0.0001 to 0.0003 gave 0.5681, increasing BCE positive weight from 3 to 5 gave 0.5742, and using BCE with focal Tversky gave 0.5693. Notebook 20 subsequently selected multitask epoch 6 at validation Dice 0.606392, with auxiliary blend 0.25 and threshold 0.50.
 
-## Setup
+## Official held-out results
 
-Isaac and Nadin need access to the private repository before cloning. On JupyterHub, open a terminal and run:
+Notebook 24 evaluated four frozen checkpoints on the same 30 native-grid reference masks. Dice and intersection over union (IoU) are averaged across patients. Notebook 25 used the saved patient table for descriptive uncertainty estimates.
 
-```bash
-cd ~
-git clone https://github.com/Dhyey-Patel28/BrainMetsSegmentation.git
-cd BrainMetsSegmentation
-export BRAIN_METS_DATA_ROOT="/home/jovyan/shared/datasets/PKG - Pretreat-MetsToBrain-Masks"
-python check_project.py
-```
+| Model | Mean Dice | Mean IoU | Patients with zero Dice |
+|---|---:|---:|---:|
+| Scratch U-Net | 0.4390 | 0.3493 | 10 |
+| Frozen ResNet18 U-Net | 0.5178 | 0.4276 | 7 |
+| Fine-tuned ResNet18 U-Net | 0.5268 | 0.4355 | 6 |
+| Multitask ResNet50 | **0.6367** | **0.5237** | **0** |
 
-Use GitHub authentication accepted by the university environment. The final check will report missing inputs until the original manifest and split are provided as described below. Launch JupyterLab from the repository root, or open a cleaned notebook in `notebooks/` with the appropriate Hub kernel.
+The proposed model covered at least 5% of the voxels in 84 of 108 connected annotation regions. Nonzero Dice for every patient can coexist with missed small regions. Connected annotations are image-derived proxies for individual lesions. The private source tables are `data/final_eval_24/test_model_summary.csv` and `data/final_eval_24/test_patient_metrics.csv`.
 
-Use Python 3.10 or later. On Windows, from PowerShell in the repository root:
+## Exploratory validation and transfer pilots
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-$env:BRAIN_METS_DATA_ROOT = "C:\path\to\shared\dataset"
-python -m pytest -q
-```
+Notebook 29 improved mean validation Dice from 0.63709 to 0.64021 by removing predicted components under 15 voxels. Notebook 42 reached 0.64429 with candidate voxel refinement. Both studies reused the original validation cohort for selection. Their scores carry no new held-out performance claim.
 
-On JupyterHub, open a terminal in the repository root and use a suitable existing GPU-enabled kernel/environment. Install compatible PyTorch and torchvision builds for its CUDA runtime; then install the remaining packages in `requirements.txt` without replacing the Hub's compatible GPU packages inadvertently. `monai` is an additional optional dependency for notebook 13. Exact historical package versions are not available, so these lower bounds are not a reproduction lockfile.
+Met-Seg HRNet3D passed an eight-case feasibility screen and expanded to 20 training-partition cases. Its fusion pilot stopped at eight. HD-BM slim/full and mmFormer/M2FTrans also stopped after eight cases each. These experiments used external weights, an in-sample local reference and adapted inputs. Differences in target labels, modalities and source cohorts limit comparisons. An independent cohort and a prospectively fixed small-lesion endpoint would address the largest remaining uncertainties. [Experiment index](docs/experiments.md)
 
-The default Hub dataset location is `/home/jovyan/shared/datasets/PKG - Pretreat-MetsToBrain-Masks`. Override it on either system with `BRAIN_METS_DATA_ROOT`, or put `{"dataset_root": "<shared path>"}` in the ignored `config.local.json`. The raw MRI dataset stays on shared storage.
+## Working with the repository
 
-## Required original artifacts
+| Location | Contents |
+|---|---|
+| `brainmets/` | Shared preprocessing, models, loss functions, training steps, geometry, tiling and evaluation |
+| `dataset_setup.py`, `starter.py` | Historical dataset discovery and metadata creation |
+| `tests/`, `tools/` | CPU checks and private archive verification |
+| `docs/` | Experiment index, reproduction notes, references, verification and release boundaries |
+| Root notebooks and `data/` | Private executed records and result files retained locally |
+| `website/` | Static MRI viewer, aggregate results and eight hash-verified demonstration cases. See the [deployment guide](website/docs/DEPLOYMENT.md). |
+| `notebooks/` | Source-only early study notebooks and NB51 demonstration export. |
+| `experiments/` | NB52 component-aware experiment and both NB53 nnU-Net packages. NB53 was discontinued because persistent storage and checkpoints were unreliable. It contributes no official result. |
 
-Obtain the original `data/manifest.csv` and `data/splits.csv` through an approved channel, along with checkpoints when evaluation is needed. They are not supplied here and must remain local. Confirm the split's provenance: a 140/30/30 count alone does not establish that patient assignments match the original experiment. Run `python check_project.py` from the repository root to check counts, IDs, and paths. The setup stops if the original split is absent; split generation is disabled. Do not use the test patients for model selection.
+For the synthetic tests, install NumPy and SciPy in a project environment and run `python -B -m unittest discover -s tests -v`. PyTorch enables additional CPU checks. On JupyterHub, use the existing GPU kernel, the original patient CSVs and the shared MRI mount. The university JupyterHub holds the MRI and experiment checkpoints. The local review archive omits both. The reproduction notes give kernel details, artifact dependencies, and the historical execution order for the external pilots. [Reproducibility](docs/reproducibility.md) · [Verification](docs/verification.md) · [Release inventory](docs/release.md)
 
-## Notebooks and privacy
-
-The root-level executed notebooks and `local_backup/original_notebooks/` are local-only records with saved outputs and are not included in a clone. `notebooks/` contains shareable copies with outputs cleared, source patient IDs and historical local paths removed, and an import bootstrap for Jupyter started in the repository root or `notebooks/`. Clearing outputs removes the recorded evidence from these copies; consult the local originals when available. In particular, `12_multimodal_hptune_D_full.ipynb` is an output-cleared experimental notebook for the completed configuration D. Its source and refactored shared functions have been checked against the executed JupyterHub notebook. The sanitized 3D notebook's hard-example ID list is intentionally empty. The 3D MONAI U-Net notebook is prepared but has not been executed; it does not establish a result. The exploration notebook's old split-writing cell now stops because split generation is disabled. Review training cells and local artifact paths before running them.
-
-`.gitignore` excludes original notebooks, backups, raw data, local manifest and split, configuration, checkpoints, and derived arrays. Review the proposed Git file list and notebook sources for sensitive content before any commit; clearing outputs is not a guarantee of complete de-identification. Do not push until access and data policies are confirmed. The intended remote, if later approved, should initially be private.
-
-The `brainmets` package contains data handling, the existing U-Net/ResNet architectures, notebook-specific loss variants, 2D training-step helpers, checkpoint loading, and resized/native-grid metrics. Cleaned experiment notebooks import those components; experiment settings, 3D training loop, preprocessing and sampling remain in their notebooks. The shared batch helper preserves the original paired flip and optimizer step. Model selection, checkpoints and validation protocol remain notebook-specific.
-
-Run `python -m pytest -q` for synthetic tests. Architecture parity tests use a compatible `torchvision` installation and skip its ResNet checks if that dependency is unavailable. Tests compare packaged functions against small, de-identified reference definitions extracted from the original notebooks; they do not use MRI data or execute experiment training. Exact historical PyTorch, torchvision, CUDA and package versions and the original checkpoints are still needed to assess reproduction on JupyterHub.
+AI assistance was used for website implementation, performance optimization, code readability edits, documentation and release verification. The reported results come from the archived experiments. Architecture, dataset and third-party model attributions are listed in the [research references](docs/references.md).

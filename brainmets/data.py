@@ -1,4 +1,5 @@
 """Read-only data location, geometry and original patient split validation."""
+
 from __future__ import annotations
 
 import csv
@@ -7,7 +8,6 @@ import os
 from collections import Counter
 from pathlib import Path
 
-import nibabel as nib
 import numpy as np
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -25,13 +25,22 @@ def locate_dataset(override=None):
             raise ValueError(f'Invalid local dataset configuration: {LOCAL_CONFIG}') from exc
     root = Path(root).expanduser() if root else HUB_DATASET
     if not root.is_dir():
-        raise FileNotFoundError(f'Dataset directory not found: {root}. Set BRAIN_METS_DATA_ROOT or provide an override.')
+        raise FileNotFoundError(
+            f'Dataset directory not found: {root}. Set BRAIN_METS_DATA_ROOT or provide an override.'
+        )
     return root.resolve()
+
+
+def canonical_volume(path):
+    """Load one NIfTI in canonical orientation, without resampling."""
+    import nibabel as nib
+
+    return nib.as_closest_canonical(nib.load(str(path)))
 
 
 def load_aligned(paths):
     """Load canonical 3D NIfTIs and reject geometry mismatches, without resampling."""
-    images = [nib.as_closest_canonical(nib.load(str(path))) for path in paths]
+    images = [canonical_volume(path) for path in paths]
     if not images:
         raise ValueError('At least one image is required')
     reference = images[0]
@@ -45,7 +54,9 @@ def load_aligned(paths):
 
 def read_pair(root, row):
     """Read a FLAIR/mask pair with the original label checks and return arrays."""
-    image, segmentation = load_aligned([Path(root) / row['flair_path'], Path(root) / row['mask_path']])
+    image, segmentation = load_aligned(
+        [Path(root) / row['flair_path'], Path(root) / row['mask_path']]
+    )
     x = np.asarray(image.dataobj, dtype=np.float32)
     raw = np.asarray(segmentation.dataobj)
     if not np.isfinite(raw).all() or not np.allclose(raw, np.rint(raw), atol=1e-3):
@@ -65,7 +76,9 @@ def load_split(path, manifest_ids=None, expected_counts=None):
     """
     path = Path(path)
     if not path.is_file():
-        raise FileNotFoundError(f'Missing original patient split: {path}. Obtain the verified original; do not regenerate it.')
+        raise FileNotFoundError(
+            f'Missing original patient split: {path}. Obtain the verified original; do not regenerate it.'
+        )
     with path.open(newline='', encoding='utf-8-sig') as f:
         reader = csv.DictReader(f)
         if not {'patient_id', 'split'} <= set(reader.fieldnames or []):

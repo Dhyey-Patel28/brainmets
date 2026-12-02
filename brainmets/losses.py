@@ -1,4 +1,5 @@
 """Loss variants from the original experiment notebooks."""
+
 import torch
 import torch.nn.functional as F
 
@@ -12,7 +13,9 @@ def bce_dice_loss(logits, targets):
 
 
 def weighted_bce_dice(logits, targets, pos_weight):
-    bce = F.binary_cross_entropy_with_logits(logits, targets, pos_weight=torch.tensor(pos_weight, device=logits.device))
+    bce = F.binary_cross_entropy_with_logits(
+        logits, targets, pos_weight=torch.tensor(pos_weight, device=logits.device)
+    )
     p = torch.sigmoid(logits).flatten(start_dim=1)
     y = targets.flatten(start_dim=1)
     dice = (2 * (p * y).sum(dim=1) + 1) / (p.sum(dim=1) + y.sum(dim=1) + 1)
@@ -20,7 +23,9 @@ def weighted_bce_dice(logits, targets, pos_weight):
 
 
 def resnet18_finetune_loss(logits, targets, pos_weight, loss_name):
-    bce = F.binary_cross_entropy_with_logits(logits, targets, pos_weight=torch.tensor(pos_weight, device=logits.device))
+    bce = F.binary_cross_entropy_with_logits(
+        logits, targets, pos_weight=torch.tensor(pos_weight, device=logits.device)
+    )
     p = torch.sigmoid(logits).flatten(start_dim=1)
     y = targets.flatten(start_dim=1)
     if loss_name == 'bce_dice':
@@ -34,7 +39,9 @@ def resnet18_finetune_loss(logits, targets, pos_weight, loss_name):
 
 
 def multimodal_tuning_loss(logits, targets, pos_weight, loss_name):
-    bce = F.binary_cross_entropy_with_logits(logits, targets, pos_weight=torch.as_tensor(pos_weight, device=logits.device))
+    bce = F.binary_cross_entropy_with_logits(
+        logits, targets, pos_weight=torch.as_tensor(pos_weight, device=logits.device)
+    )
     p = torch.sigmoid(logits).flatten(start_dim=1)
     y = targets.flatten(start_dim=1)
     if loss_name == 'bce_dice':
@@ -51,7 +58,9 @@ def multimodal_tuning_loss(logits, targets, pos_weight, loss_name):
 
 
 def monai_3d_loss(logits, target, pos_weight):
-    bce = F.binary_cross_entropy_with_logits(logits.float(), target.float(), pos_weight=torch.as_tensor(pos_weight, device=logits.device))
+    bce = F.binary_cross_entropy_with_logits(
+        logits.float(), target.float(), pos_weight=torch.as_tensor(pos_weight, device=logits.device)
+    )
     prob = torch.sigmoid(logits.float())
     dims = (1, 2, 3, 4)
     inter = (prob * target).sum(dim=dims)

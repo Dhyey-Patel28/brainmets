@@ -1,0 +1,10 @@
+# Never upload the local export or private material, even if someone deploys with `vercel` from this folder.
+# demo-data/ is deliberately not listed: the public-demo build needs it.
+private/
+public/data/real/
+public/private/
+src/data/research.generated.json
+public/figures/research/
+node_modules/
+dist/
+*.zip

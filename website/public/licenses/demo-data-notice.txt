@@ -1,0 +1,78 @@
+BrainMets demonstration scans: source, licence and changes
+==========================================================
+
+What this is
+------------
+The Explore page of the public demonstration shows eight cases (DEMO-01 to DEMO-08) taken from a public research
+collection. For each case the site serves four MRI sequences (T1, T1 after contrast, T2, FLAIR), the expert tumor
+annotation, and binary prediction masks from the models described on the Results and About pages. The data are shown for
+research and teaching. They are not for clinical use.
+
+Source data and attribution
+---------------------------
+Collection: PRETREAT-METSTOBRAIN-MASKS, The Cancer Imaging Archive (TCIA).
+
+Data citation (as requested by the collection page):
+  Ramakrishnan, D., Jekel, L., Chadha, S., Janas, A., Moy, H., Maleki, N., Sala, M., Kaur, M., Petersen, G. C.,
+  Merkaj, S., von Reppert, M., Baid, U., Bakas, S., Kirsch, C., Davis, M., Bousabarah, K., Holler, W., Lin, M.,
+  Westerhoff, M., Aneja, S., Memon, F., Aboian, M. (2023). A Large Open Access Dataset of Brain Metastasis 3D
+  Segmentations on MRI with Clinical and Imaging Feature Information (Version 1) [Dataset]. The Cancer Imaging Archive.
+  https://doi.org/10.7937/6be1-r748
+  Full author list: https://www.cancerimagingarchive.net/collection/pretreat-metstobrain-masks/
+
+Original publication:
+  Ramakrishnan, D. et al. (2024). A large open access dataset of brain metastasis 3D segmentations on MRI with clinical
+  and imaging information. Scientific Data 11, 254. https://doi.org/10.1038/s41597-024-03021-9
+
+TCIA general reference (cited when TCIA itself is referred to):
+  Clark, K. et al. (2013). Journal of Digital Imaging 26(6). https://doi.org/10.1007/s10278-013-9622-7
+
+Licence
+-------
+The collection page lists the images, segmentations and clinical data under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Use of TCIA data is also subject to the TCIA Data Usage Policies and Restrictions
+(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): the data citation with its DOI must be
+cited, and the data must not be used to identify or contact individual participants or to generate information that
+could make their identities ascertainable. TCIA's operators (NCI and UAMS) give no warranty of accuracy or completeness (https://www.cancerimagingarchive.net/disclaimer/).
+
+This project adds no further restrictions to the source data. Anyone who reuses the files carries the same CC BY 4.0
+conditions. Give credit, link the licence, and say what was changed. If you redistribute the source scans or expert
+annotations, cite the dataset and DOI, link the TCIA usage policy above, and require downstream users to do the same.
+
+Changes made by this project (CC BY 4.0, section 3(a)(1)(B))
+------------------------------------------------------------
+1. Selection. Eight patients were chosen from the 200 in the collection (six validation patients and two training-partition
+   patients of the project's own split). The other patients and the collection's clinical spreadsheet are not included.
+2. Pseudonyms. Cases are named DEMO-01 to DEMO-08. The numbering is not the collection's numbering, and the mapping to the
+   collection's identifiers is not published.
+3. Re-export. The four sequences and the annotation were read with the project's NIfTI reader (closest-canonical axis
+   order, same grid for every file of a case, no resampling, cropping, interpolation or intensity rescaling by this
+   project) and written again as single-file NIfTI-1 (.nii.gz). The header description was replaced by the text
+   "BrainMets Explorer export". The files carry no other text or header extension.
+4. Lossless storage change. The export stored each MRI sequence as 32-bit floating point numbers that are all whole
+   numbers. They are now stored as 16-bit integers (same values, no scaling), and all files are compressed with gzip level
+   9. Each published file was compared with its original voxel by voxel (678,528,000 voxels over 76 files): dimensions,
+   voxel size, affine and orientation fields, and every decoded value are identical. Annotation labels (0 to 3) are
+   unchanged.
+5. Predictions. The prediction masks are outputs of the models shown on the Results page, produced by this project (or by
+   the external models named there) for these patients. They are binary masks on the same grid as the scan. They are not
+   part of the TCIA collection and are not expert annotations. For DEMO-07 and DEMO-08 the HD-BM models are by
+   Pflüger et al. (https://doi.org/10.1093/noajnl/vdac138). The code is Apache-2.0 and the model weights are
+   CC BY 4.0 (https://doi.org/10.5281/zenodo.7024601). Met-Seg is by Ottesen et al.
+   (https://doi.org/10.3389/fninf.2022.1056068). The research pilot also evaluated M2FTrans by Shi et al.
+   (https://github.com/Jun-Jie-Shi/M2FTrans). The two Met-Seg overlays and the DEMO-07 M2FTrans overlay are withheld pending redistribution clearance. The historical scores remain available. No external checkpoint is distributed here.
+6. Error overlays and case-level scores are computed in the browser from the annotation and the prediction. The public
+   web server delivers the demonstration volumes. Processing happens in the browser.
+
+The collection's data were skull-stripped, resampled to 1 mm isotropic resolution and co-registered by its authors before
+this project received them, and its DICOM headers were de-identified (see the original publication).
+
+Open points (not settled by the licence)
+----------------------------------------
+- Whether the hosting arrangement falls under TCIA's guidance for sites that mirror or give access to TCIA data
+  (the "Data Analysis Center" criteria) has not been confirmed with TCIA.
+- Any requirement of the authors' university, course or instructor for publishing derived data and predictions.
+- Whether the models, weights or code of any external method named on the Results page impose conditions on publishing
+  their predictions. Their authors retain attribution for their implementations and weights.
