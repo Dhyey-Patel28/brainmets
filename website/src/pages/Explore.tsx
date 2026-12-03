@@ -101,6 +101,14 @@ export function Explore() {
   const [opPred, setOpPred] = useState<number>(DISPLAY.fillOpacity);
   const [outline, setOutline] = useState(false);
   const [crosshair, setCrosshair] = useState<boolean>(DISPLAY.crosshair);
+  /** touch screens only: does a one-finger drag on a scan move the scan (true) or scroll the page (false, the default)? */
+  const [touchScan, setTouchScan] = useState(false);
+  // the Display panel closes on a press anywhere outside it (it covers part of the page on small screens)
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => document.querySelectorAll<HTMLDetailsElement>('.adv[open]').forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; });
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, []);
   const [vox, setVox] = useState<[number, number, number] | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [jump, setJump] = useState(0);
@@ -312,12 +320,12 @@ export function Explore() {
       <div className="toolbar">
         <div className="tb-group case-picker">
           <label className="tb-label" htmlFor="case-select">Patient</label>
-          <button className="step" aria-label="Previous patient" onClick={() => goCase(-1)}>‹</button>
+          <button className="step step-prev" aria-label="Previous patient" onClick={() => goCase(-1)}>‹</button>
           <select id="case-select" value={entry.id} onChange={(e) => setParam('case', e.target.value)}>
             <optgroup label="Validation examples">{valEntries.map(({ c, i }) => <option key={c.id} value={c.id}>{i + 1} · {caseTitle(c.id, c.description)}</option>)}</optgroup>
             {trainEntries.length > 0 && <optgroup label="Training-partition pilots">{trainEntries.map(({ c, i }) => <option key={c.id} value={c.id}>{i + 1} · {caseTitle(c.id, c.description)}</option>)}</optgroup>}
           </select>
-          <button className="step" aria-label="Next patient" onClick={() => goCase(1)}>›</button>
+          <button className="step step-next" aria-label="Next patient" onClick={() => goCase(1)}>›</button>
           <span className={`partition ${entry.partition}`}>{PARTITION_LABEL[entry.partition]}</span>
         </div>
         <div className="tb-group"><span className="tb-label" id="mri-label">MRI</span>
@@ -329,6 +337,7 @@ export function Explore() {
         </div>
       </div>
 
+      <div className="viewer-block">
       <div className="panels">
         <section className="panel" aria-label="MRI with expert annotation">
           <header className="panel-head">
@@ -339,7 +348,7 @@ export function Explore() {
             <div className="ph-sub">{multi ? 'Annotation labels, coloured by class' : `${target === 'core' ? 'Tumor core' : 'Whole tumor'}: ${TARGET_LABELS_TEXT[target]}`}</div>
           </header>
           <ViewerPanel label="MRI with expert annotation" layers={leftLayers} view={view} crosshair={crosshair} keyHelp={KEY_HELP} onKeyDown={onViewerKey}
-            onReady={onReady('left')} onLocation={onLocation} onLoaded={(nv) => applyTo(nv)}
+            onReady={onReady('left')} onLocation={onLocation} onLoaded={(nv) => applyTo(nv)} onResize={(nv) => applyTo(nv)} touchPage={!touchScan}
             waiting={ann.loading || modality.loading || annUrl.loading ? (modality.loading ? `Loading ${MODALITY_NAMES[modKey] ?? 'MRI'}` : 'Loading annotation') : undefined}>
             {leftError && <ErrorLine message={leftError} onRetry={retry} />}
             {multi && <div className="vp-legend">{([1, 2, 3] as const).map((l) => <span key={l}><i style={{ background: LABEL_COLORS[l].hex }} />{l} {LABEL_TEXT[l]}</span>)}</div>}
@@ -350,6 +359,7 @@ export function Explore() {
         <section className="panel" aria-label="MRI with model prediction">
           <header className="panel-head">
             <div className="ph-row">
+              <div className="panel-title when-narrow"><i className="swatch" style={{ background: errorMap ? ERROR_COLORS[1].hex : PREDICTION_COLOR }} />Model prediction</div>
               <div className="models">
                 {primary.length > 0 && (
                   <Segmented label="Primary model" value={primary.some((m) => m.id === modelId) ? modelId : ''} onChange={(id) => setParam('model', id)}
@@ -376,7 +386,7 @@ export function Explore() {
             </div>
           </header>
           <ViewerPanel label="MRI with model prediction" layers={rightLayers} view={view} crosshair={crosshair} keyHelp={KEY_HELP} onKeyDown={onViewerKey}
-            onReady={onReady('right')} onLocation={onLocation} onLoaded={(nv) => applyTo(nv)}
+            onReady={onReady('right')} onLocation={onLocation} onLoaded={(nv) => applyTo(nv)} onResize={(nv) => applyTo(nv)} touchPage={!touchScan}
             waiting={modality.loading ? `Loading ${MODALITY_NAMES[modKey] ?? 'MRI'}` : model.loading || predUrl.loading || errUrl.loading ? 'Loading prediction' : undefined}>
             {model.value && model.value.status !== 'ok' && (
               <div className="vp-overlay vp-note" role="status"><b>{sel.name}</b><span>{model.value.status === 'unavailable' ? 'No prediction was exported for this patient. It is not shown as a score.' : model.value.reason}</span></div>
@@ -384,7 +394,7 @@ export function Explore() {
             {rightError && <ErrorLine message={rightError} onRetry={retry} />}
             {errorMap && modelOk && (
               <div className="vp-legend stack">
-                {([1, 2, 3] as const).map((k) => <span key={k}><i style={{ background: ERROR_COLORS[k].hex }} /><b>{ERROR_COLORS[k].name}</b> {ERROR_COLORS[k].formal}: {ERROR_COLORS[k].hint}</span>)}
+                {([1, 2, 3] as const).map((k) => <span key={k}><i style={{ background: ERROR_COLORS[k].hex }} /><b>{ERROR_COLORS[k].name}</b><span className="lg-hint"> {ERROR_COLORS[k].formal}: {ERROR_COLORS[k].hint}</span></span>)}
               </div>
             )}
             {!errorMap && modelOk && showPred && <div className="vp-legend"><span><i style={{ background: PREDICTION_COLOR }} />Model prediction</span></div>}
@@ -395,7 +405,7 @@ export function Explore() {
       <div className="controls">
         <div className="slice">
           {view === 'render'
-            ? <><span className="tb-label">3D</span><span className="hint">Drag to rotate, scroll to zoom. Both views turn together.</span><button className="pill on" onClick={resetRender}>Reset view</button></>
+            ? <><span className="tb-label">3D</span><span className="hint"><span className="hint-pointer">Drag to rotate, scroll to zoom. </span><span className="hint-touch">Set Touch drag to Moves scan, then drag to rotate. </span>Both views turn together.</span><button className="pill on" onClick={resetRender}>Reset view</button></>
             : <>
                 <label htmlFor="slice" className="tb-label">Slice</label>
                 <input id="slice" type="range" min={0} max={Math.max(0, nSlices - 1)} value={Math.min(slice, nSlices - 1)} disabled={!vox}
@@ -409,6 +419,10 @@ export function Explore() {
               options={[{ id: 'fit', label: 'Whole brain', title: 'Show the complete slice' }, { id: 'focus', label: 'Focus lesion', title: 'Zoom in on the selected region, or the nearest one' }]} />
           )}
           <label className={`switch ${errorMap ? 'on' : ''} ${!modelOk ? 'off' : ''}`}><input type="checkbox" checked={errorMap} disabled={!modelOk} onChange={(e) => setErrorMap(e.target.checked)} />Error map</label>
+          <div className="touch-pick"><span className="tb-label" id="touch-label">Touch drag</span>
+            <Segmented label="Touch drag" value={touchScan ? 'scan' : 'page'} className="mini" onChange={(m) => setTouchScan(m === 'scan')}
+              options={[{ id: 'page', label: 'Scrolls page', title: 'One-finger drags scroll the page; tap a scan to place the crosshair' }, { id: 'scan', label: 'Moves scan', title: 'One-finger drags move the crosshair or rotate the 3D view; pinch changes the slice' }]} />
+          </div>
           <details className="adv" onKeyDown={(e) => { const d = e.currentTarget; if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary')?.focus(); } }}>
             <summary>Display</summary>
             <div className="adv-body">
@@ -420,6 +434,7 @@ export function Explore() {
             </div>
           </details>
         </div>
+      </div>
       </div>
 
       <div className="case-info">

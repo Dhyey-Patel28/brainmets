@@ -49,7 +49,8 @@ button { cursor: pointer; }
 .tagline { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; color: var(--strong); }
 .brand .mark { flex: none; display: block; }
-.topbar nav { display: flex; gap: 2px; justify-self: end; }
+.site-nav-root { justify-self: end; }
+.topbar nav { display: flex; gap: 2px; }
 .topbar nav a { text-decoration: none; color: var(--muted); font-size: 0.93rem; font-weight: 500; padding: 6px 14px; border-radius: 999px; }
 .topbar nav a:hover { color: var(--strong); }
 .topbar nav a.active { background: var(--strong); color: var(--surface); }
@@ -530,3 +531,209 @@ ul.plain li b { font-weight: 500; }
 .more .body .caption { margin-top: 12px; }
 
 .more .body ul.nb-points li { justify-content: flex-start; }
+
+/* ================================================================================================================== */
+/* Responsive layer. Breakpoints follow the content, not device names:                                                */
+/*   600px   the three links no longer fit beside the wordmark -> menu button                                          */
+/*   960px   two viewer panels no longer have room for their controls -> panels stack, shared slice bar sticks         */
+/*   1105px  below this each panel is narrower than its model switch needs -> header controls take a second row        */
+/*   760px / 560px / 440px   editorial pages and the phone layouts (see the blocks below)                              */
+/* Wide screens (above 1105px) are unchanged by anything in this layer.                                               */
+/* ================================================================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.app { min-height: 100dvh; }
+.explore > *, .viewer-block > *, .toolbar > *, .stage > * { min-width: 0; }
+
+/* ---- navigation ------------------------------------------------------------------------------------------------- */
+.menu-btn { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--strong); }
+.menu-btn:hover { background: var(--surface-2); }
+.menu-btn[aria-expanded='true'] { background: var(--surface-2); }
+@media (max-width: 600px) {
+  .topbar-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .site-nav-root { position: static; }
+  .menu-btn { display: inline-flex; }
+  .topbar .site-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 2px; padding: 8px clamp(16px, 2.4vw, 40px) 12px; background: var(--surface); border-bottom: 1px solid var(--line-strong); box-shadow: 0 16px 28px rgba(21, 23, 28, 0.14); }
+  .topbar .site-nav.open { display: flex; }
+  .topbar nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 10px; font-size: 1.05rem; }
+  .topbar nav a:hover { background: var(--surface-2); color: var(--strong); }
+  .topbar nav a.active, .topbar nav a.active:hover { background: var(--strong); color: var(--surface); }
+  .brand { font-size: 1.5rem; min-width: 0; }
+}
+
+/* ---- Explore: structure ----------------------------------------------------------------------------------------- */
+.viewer-block { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel-title.when-narrow { display: none; }
+.touch-pick, .hint-touch { display: none; }
+.vp-legend .lg-hint { display: inline; }
+.tb-group { flex-wrap: wrap; }
+.tb-group > .seg { max-width: 100%; }
+
+/* Wide-ish two-column layout, where each panel is too narrow for the model switch beside the Shown button */
+@media (min-width: 961px) and (max-width: 1105px) {
+  .ph-row { height: auto; min-height: 38px; flex-wrap: wrap; row-gap: 6px; }
+  .ph-row > .panel-title { order: 1; }
+  .panel-title.when-narrow { display: flex; }
+  .panel-tools { order: 2; margin-left: auto; }
+  .models { order: 3; flex: 1 1 100%; flex-wrap: wrap; }
+}
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 961px) {
+    .panels { grid-template-rows: auto minmax(0, 1fr); }
+    .panel { display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .panel-head { min-height: 0; justify-content: flex-start; }
+  }
+}
+
+/* Stacked panels (phones, portrait tablets): square viewers, controls reorganised, slice bar stays reachable */
+@media (max-width: 960px) {
+  .panels { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .panels .panel { height: auto; min-height: 0; }
+  .panel-head { min-height: 0; }
+  .ph-row { height: auto; min-height: 38px; flex-wrap: wrap; row-gap: 6px; }
+  .ph-row > .panel-title { order: 1; }
+  .panel-title.when-narrow { display: flex; }
+  .panel-tools { order: 2; margin-left: auto; }
+  .models { order: 3; flex: 1 1 100%; flex-wrap: wrap; }
+  .vp { flex: none; aspect-ratio: 1 / 1; min-height: 280px; max-height: min(calc(100vh - 170px), 780px); max-height: min(calc(100svh - 170px), 780px); }
+
+  /* the shared controls become two cards: the Display / error-map card, and a slice bar that stays at the bottom of the
+     screen while the panels are on it (it stops at the end of the viewer block, so it never covers the text below) */
+  .viewer-block .controls { display: contents; }
+  .viewer-block .slice, .viewer-block .toggles { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; }
+  .viewer-block .toggles { order: 1; justify-content: space-between; gap: 10px 16px; }
+  .viewer-block .slice { order: 2; flex: 0 0 auto; flex-wrap: wrap; gap: 6px 12px; position: sticky; bottom: 0; z-index: 20; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 20px rgba(21, 23, 28, 0.12); }
+  .slice .hint { flex: 1 1 12rem; }
+  .adv-body { left: 0; right: 0; bottom: calc(100% + 8px); width: auto; max-height: min(70vh, 460px); overflow-y: auto; }
+}
+/* Landscape phones and small tablets: the panels sit side by side again and the viewers fit the short screen */
+@media (max-width: 960px) and (max-height: 560px) and (orientation: landscape) {
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vp { aspect-ratio: auto; height: max(240px, calc(100vh - 150px)); height: max(240px, calc(100svh - 150px)); min-height: 0; max-height: none; }
+}
+
+/* Header controls on narrow panels: the model switch gets a row of its own */
+@media (max-width: 560px) {
+  .explore { gap: 12px; padding-top: 10px; }
+  .stage-text { flex-basis: 100%; }
+  .stage-text h1 { font-size: 1.55rem; }
+  .guides { width: 100%; }
+  .guide-btn { flex: 1 1 auto; min-height: 40px; }
+  .toolbar { gap: 10px 16px; }
+  .tb-group { flex: 1 1 100%; }
+  .tb-group > .seg { flex: 1 1 auto; }
+  .tb-group > .seg button { flex: 1 1 0; padding: 7px 4px; min-width: 0; }
+  .case-picker { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px 8px; align-items: center; }
+  .case-picker .tb-label { grid-area: 1 / 1 / 2 / 3; }
+  .case-picker .partition { grid-area: 1 / 2 / 2 / 4; justify-self: end; }
+  .case-picker .step-prev { grid-area: 2 / 1; }
+  .case-picker select { grid-area: 2 / 2; width: 100%; max-width: none; min-height: 44px; }
+  .case-picker .step-next { grid-area: 2 / 3; }
+  .step { width: 44px; height: 44px; font-size: 1.3rem; }
+  .models .seg { flex: 1 1 100%; }
+  .models .seg button { flex: 1 1 0; padding: 7px 4px; min-width: 0; }
+  .models .model-select { flex: 1 1 100%; }
+  .models .model-select select, .models .model-select select.picked { width: 100%; min-height: 40px; }
+  .vp-legend { font-size: 0.8rem; padding: 5px 9px; gap: 2px 10px; }
+  .vp-legend .lg-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vp-overlay { left: 8px; right: 8px; bottom: 8px; font-size: 0.85rem; }
+}
+@media (min-width: 961px) and (max-width: 1105px) {
+  .vp-legend .lg-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vp-legend { font-size: 0.82rem; }
+}
+@media (max-width: 440px) {
+  .models .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .models .seg button { padding: 8px 4px; }
+}
+
+/* touch screens: bigger targets, and the choice of what a one-finger drag does */
+@media (any-pointer: coarse) {
+  .touch-pick { display: flex; align-items: center; gap: 8px; }
+  .hint-touch { display: inline; }
+  .hint-pointer { display: none; }
+}
+@media (pointer: coarse) {
+  .seg button { min-height: 40px; }
+  .pill, .guide-btn { min-height: 40px; display: inline-flex; align-items: center; }
+  .step { width: 44px; height: 44px; }
+  .info-btn { position: relative; }
+  .info-btn::after { content: ''; position: absolute; inset: -11px; }
+  .switch input { width: 40px; height: 24px; }
+  .switch input::after { width: 18px; height: 18px; }
+  .switch input:checked::after { transform: translateX(16px); }
+  input[type='range'] { height: 32px; }
+  .adv summary { min-height: 40px; display: inline-flex; align-items: center; }
+  .model-select select, .case-picker select { min-height: 40px; }
+}
+.vp[data-touch='page'] .vp-host canvas { touch-action: pan-y pinch-zoom; }
+.vp[data-touch='scan'] .vp-host canvas { touch-action: none; }
+
+/* ---- Results and About ---------------------------------------------------------------------------------------- */
+.paper h1 { font-size: clamp(1.75rem, 3.8vw, 3.3rem); }
+.paper { overflow-wrap: break-word; }
+.refs li, .project-line, .caption, .more .body p, .settings dd { overflow-wrap: anywhere; }
+
+.chart-box { width: 100%; min-width: 0; }
+.chart.compact { height: auto; max-width: 100%; }
+.chart.compact .rowlabel { font-size: 15px; }
+.chart.compact .rowsub { font-size: 13px; }
+.chart.compact .tick { font-size: 12px; }
+.chart.compact .bignum { font-size: 22px; }
+.chart.compact .midnum { font-size: 13.5px; }
+.chart.compact .colnum { font-size: 15px; }
+.chart-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 0 0 6px; font-size: 0.88rem; color: var(--muted); }
+.chart-key li { display: inline-flex; align-items: center; gap: 7px; }
+.chart-key i { display: inline-block; flex: none; }
+.k-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text); }
+.k-bar { width: 22px; height: 5px; border-radius: 3px; background: var(--text); opacity: 0.5; }
+.k-dia { width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--text); background: var(--surface); }
+
+/* sideways-scrolling boxes (only for what is really wider than the screen) */
+.scroll-region { min-width: 0; max-width: 100%; }
+.table-plain.scroll-region { overflow: visible; margin-bottom: 12px; }
+.scroll-box { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
+.scroll-box:focus-visible { outline-offset: -2px; }
+.is-scrollable .scroll-box { background:
+  linear-gradient(to right, var(--bg) 30%, rgba(246, 242, 234, 0)) 0 0 / 32px 100% no-repeat local,
+  linear-gradient(to left, var(--bg) 30%, rgba(246, 242, 234, 0)) 100% 0 / 32px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%, rgba(21, 23, 28, 0.2), rgba(21, 23, 28, 0)) 0 0 / 10px 100% no-repeat scroll,
+  radial-gradient(farthest-side at 100% 50%, rgba(21, 23, 28, 0.2), rgba(21, 23, 28, 0)) 100% 0 / 10px 100% no-repeat scroll; }
+.scroll-hint { margin: 6px 0 0 !important; font-size: 0.85rem !important; color: var(--muted); }
+.wide-table table { min-width: 640px; }
+.arch-scroll .arch { min-width: 940px; }
+.table-plain.scroll-region table { width: 100%; }
+
+@media (max-width: 760px) {
+  .info-pop { width: min(340px, calc(100vw - 24px)); }
+  .paper { padding-bottom: 72px; }
+  .section-head .lede, .paper .lede { max-width: none; }
+}
+@media (max-width: 640px) {
+  .seg.inspect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .seg.inspect button { white-space: normal; text-align: center; min-height: 44px; }
+  .readout { padding: 12px 14px; }
+}
+@media (max-width: 560px) {
+  .more summary { flex-wrap: wrap; gap: 2px 12px; font-size: 1.15rem; }
+  .more summary span { flex-basis: 100%; order: 3; margin-right: 0; }
+  .more summary::after { order: 2; }
+  .strip-grid { gap: 12px 10px; }
+  .team .people a.gh { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .countbars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .cb-name { grid-row: 1; grid-column: 1; }
+  .cb-val { grid-row: 1; grid-column: 2; }
+  .cb-track { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 440px) {
+  .example-imgs { grid-template-columns: minmax(0, 1fr); }
+  .example-meta p { min-height: 0; }
+}
+
+/* content-driven columns: two bar groups side by side only when each has room for its name, bar and value */
+.count-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+/* long labels inside the kind-of-answer switch wrap instead of widening the page */
+.seg.tabs button { white-space: normal; min-width: 0; }
+@media (max-width: 1100px) { .tasks { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } }
+@media (max-width: 760px) { .tasks { grid-template-columns: minmax(0, 1fr); } }

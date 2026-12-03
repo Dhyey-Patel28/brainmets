@@ -4,6 +4,7 @@ import { BurdenChart, CountBars, IntervalChart } from '../components/ResultChart
 import { Info } from '../components/Info';
 import { RegionHelp } from '../components/ExploreHelp';
 import { Segmented } from '../components/Segmented';
+import { ScrollRegion } from '../components/ScrollRegion';
 import { exploreLink, renderExample, type ExampleResult, type ExampleSpec } from '../lib/examples';
 import type { CaseEntry } from '../lib/manifest';
 import { displayOf } from '../lib/models';
@@ -128,7 +129,7 @@ function ExternalTransfer() {
   const whole = ids.filter((id) => !cases.some((c) => c.models.find((x) => x.id === id)?.target === 'core'));
   const core = ids.filter((id) => !whole.includes(id));
   const table = (list: string[], head: string) => (
-    <div className="table-plain">
+    <ScrollRegion className="table-plain" label={head}>
       <table>
         <caption>{head}</caption>
         <thead><tr><th scope="col">Model</th>{cases.map((c) => <th key={c.id} scope="col" className="num"><Link to={`/?case=${c.id}&model=${list.find((i) => c.models.find((x) => x.id === i)?.path) ?? ''}`}>Patient {m.manifest.cases.indexOf(c) + 1}</Link></th>)}</tr></thead>
@@ -144,7 +145,7 @@ function ExternalTransfer() {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
   return <>{table(whole, 'Scored against the whole tumor')}{core.length > 0 && table(core, 'Scored against the tumor core only: a different target, not comparable with the table above')}</>;
 }
@@ -202,14 +203,14 @@ export function Results() {
         </div>
         <details className="full-table">
           <summary>All official test metrics</summary>
-          <div className="table-plain">
+          <ScrollRegion className="table-plain wide-table" label="Official held-out test metrics for the four models">
             <table>
               <caption className="sr">Official held-out test metrics for the four models</caption>
               <thead><tr><th scope="col">Model</th><th scope="col" className="num">Mean Dice</th><th scope="col" className="num">95% interval</th><th scope="col" className="num">Mean IoU</th><th scope="col" className="num">Median Dice</th><th scope="col" className="num">Patients at Dice 0</th><th scope="col" className="num">Regions detected</th><th scope="col" className="num">Small regions detected</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.model}><th scope="row">{displayOf(r.model).name}</th><td className="num">{f4(r.meanDice)}</td><td className="num">{f3(r.dice95[0])}–{f3(r.dice95[1])}</td><td className="num">{f4(r.meanIou)}</td><td className="num">{f3(r.medianDice)}</td><td className="num">{r.zeroDice} of {r.nPatients}</td><td className="num">{r.regionsCovered} of {r.regions}</td><td className="num">{r.smallCovered} of {r.smallRegions}</td></tr>))}</tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <p className="caption">Dice and IoU are averaged per patient, not pooled over voxels. A region is detected when the prediction covers at least 5% of it.</p>
         </details>
         <ExampleGrid defs={EXAMPLES.one} first />
@@ -274,22 +275,22 @@ export function Results() {
         <details>
           <summary>Training configuration comparison <span>validation cohort only</span></summary>
           <div className="body">
-            <div className="table-plain"><table>
+            <ScrollRegion className="table-plain" label="Training configuration comparison"><table>
               <thead><tr><th scope="col">Setting</th><th scope="col">Change</th><th scope="col" className="num">Validation Dice</th></tr></thead>
               <tbody>{research.hyperparameters.map((h) => (
                 <tr key={h.config}><th scope="row">{h.config}</th><td>{h.config === 'A' ? 'Baseline: decoder LR 1e-4, positive weight 3, BCE + Dice' : h.config === 'B' ? 'Decoder LR 3e-4' : h.config === 'C' ? 'Positive weight 5' : 'BCE + focal Tversky loss'}</td><td className="num">{f4(h.validationDice)}</td></tr>))}</tbody>
-            </table></div>
+            </table></ScrollRegion>
             <p className="caption">Encoder learning rate 1e-5 in all four. The spread is about 0.007 Dice on 30 patients; no interval was saved, and the saved table does not record the evaluation grid, so these are not compared with the figures above.</p>
           </div>
         </details>
         <details>
           <summary>Component-aware fine-tuning <span>validation cohort only</span></summary>
           <div className="body">
-            <div className="table-plain"><table>
+            <ScrollRegion className="table-plain" label="Component-aware fine-tuning comparison"><table>
               <thead><tr><th scope="col">Model</th><th scope="col" className="num">Validation Dice</th><th scope="col" className="num">Small-region recall</th></tr></thead>
               <tbody>{NB52.arms.map((a) => (
                 <tr key={a.id}><th scope="row">{a.label}</th><td className="num">{a.dice.toFixed(6)}</td><td className="num">{(100 * a.smallRecall).toFixed(2)}%</td></tr>))}</tbody>
-            </table></div>
+            </table></ScrollRegion>
             <p className="caption">Each arm was trained for {NB52.extraEpochs} additional epochs from the parent multitask model and scored on the 30 validation patients, which were reused to select every setting. Neither arm improved overall Dice over the parent. Component-aware training raised small-region recall, from 18.67% for the parent and 16.00% for the matched control to 20.00%, at a lower overall Dice, a trade-off between sensitivity to small regions and overall segmentation quality. The proposed final model is unchanged, and none of these figures is a held-out result.</p>
           </div>
         </details>

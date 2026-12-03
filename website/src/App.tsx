@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { BrainMark } from './components/BrainMark';
+import { SiteNav } from './components/SiteNav';
 import { pageMeta, SITE } from './content/site';
 import { About } from './pages/About';
 import { Explore } from './pages/Explore';
@@ -39,11 +40,7 @@ export function App() {
         <div className="topbar-inner">
           <p className="tagline">{SITE.tagline}</p>
           <NavLink to="/" className="brand" aria-label="BrainMets, home"><BrainMark size={30} />BrainMets</NavLink>
-          <nav aria-label="Primary">
-            <NavLink to="/" end>Explore</NavLink>
-            <NavLink to="/results">Results</NavLink>
-            <NavLink to="/about">About</NavLink>
-          </nav>
+          <SiteNav />
         </div>
       </header>
       <main id="main">

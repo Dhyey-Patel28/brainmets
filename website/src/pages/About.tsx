@@ -3,6 +3,7 @@ import { ArchitectureDiagram, ARCHITECTURE_TEXT, FusionSimulator, ModalityStrip,
 import { SITE } from '../content/site';
 import { ACKNOWLEDGMENTS, AI_ASSISTANCE, githubUrl, PROJECT, PROJECT_DESCRIPTION, TEAM } from '../content/team';
 import { ExternalIcon, GitHubIcon } from '../components/Icons';
+import { ScrollRegion } from '../components/ScrollRegion';
 import { LABEL_COLORS } from '../lib/colors';
 import { LABEL_TEXT } from '../lib/models';
 import { officialRow, research } from '../lib/research';
@@ -84,7 +85,7 @@ export function About() {
         <div className="section-head">
           <h2>How the multitask ResNet50 makes a prediction.</h2>
         </div>
-        <ArchitectureDiagram />
+        <ScrollRegion className="arch-scroll" label="Diagram of the multitask ResNet50 architecture"><ArchitectureDiagram /></ScrollRegion>
         <ol className="arch-steps">{ARCHITECTURE_TEXT.map((t) => <li key={t}>{t}</li>)}</ol>
         <p className="caption">During training all three outputs are supervised. At prediction time the two auxiliary outputs are not discarded: they are fused with the main output as shown. The diagram shows the data path only; it does not show activations or confidence.</p>
         <div className="spread sim-spread">

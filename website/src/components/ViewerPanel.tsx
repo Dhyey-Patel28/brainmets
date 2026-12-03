@@ -39,7 +39,20 @@ interface Props {
   label: string;
   /** extra text while a layer the page is still preparing is pending */
   waiting?: string;
+  /**
+   * Called after the panel changed size (rotation, window or layout change) and the canvas has been resized, so the page can
+   * re-frame the image for the new shape.
+   */
+  onResize?: (nv: Niivue) => void;
+  /**
+   * On touch screens: true lets a one-finger drag scroll the page (the viewer does not see it); false hands touches to the
+   * viewer (move the crosshair, rotate the 3D view, pinch to change slice). Mouse and pen input are never affected.
+   */
+  touchPage?: boolean;
 }
+
+/** Touch events are the only input this gate withholds from the viewer. */
+const TOUCH_EVENTS = ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const;
 
 const windowed = new WeakSet<object>();
 const tags = new WeakMap<NVImage, { key: string; url: string }>();
@@ -165,9 +178,14 @@ export function fitBrainOn(nv: Niivue, affine: number[][], view: Plane): number 
 }
 
 /** One NiiVue canvas. MRI is re-read only when the image URL changes; overlays are swapped independently. */
-export function ViewerPanel({ layers, view, crosshair, onReady, onLocation, onLoaded, onKeyDown, keyHelp, children, label, waiting }: Props) {
+export function ViewerPanel({ layers, view, crosshair, onReady, onLocation, onLoaded, onKeyDown, keyHelp, children, label, waiting, onResize, touchPage = true }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const wellRef = useRef<HTMLDivElement>(null);
   const nvRef = useRef<Niivue | null>(null);
+  const resizeCb = useRef(onResize);
+  resizeCb.current = onResize;
+  const touchPageRef = useRef(touchPage);
+  touchPageRef.current = touchPage;
   const helpId = useId();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -242,6 +260,37 @@ export function ViewerPanel({ layers, view, crosshair, onReady, onLocation, onLo
       setReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // When the panel changes shape the canvas is resized by NiiVue's own observer; the framing (zoom to the brain) depends on the
+  // canvas shape, so it is re-applied one frame after that, once per burst of size changes.
+  useEffect(() => {
+    const well = wellRef.current;
+    if (!well || typeof ResizeObserver === 'undefined') return;
+    let last = '';
+    let frame = 0;
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0]?.contentRect;
+      const size = r ? `${Math.round(r.width)}x${Math.round(r.height)}` : '';
+      if (size === last) return;
+      const first = last === '';
+      last = size;
+      if (first) return; // the initial observation is not a change
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { const nv = nvRef.current; if (nv) resizeCb.current?.(nv); }); });
+    });
+    ro.observe(well);
+    return () => { cancelAnimationFrame(frame); ro.disconnect(); };
+  }, []);
+
+  // Touch gate: while `touchPage` is on, finger touches on the canvas are stopped before the viewer's own (non-passive)
+  // listeners see them, so the browser scrolls the page natively. A tap still arrives as the usual emulated mouse click.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const stop = (e: Event) => { if (touchPageRef.current) e.stopPropagation(); };
+    for (const t of TOUCH_EVENTS) host.addEventListener(t, stop, { capture: true, passive: true });
+    return () => { for (const t of TOUCH_EVENTS) host.removeEventListener(t, stop, { capture: true }); };
   }, []);
 
   // Reconcile layers. Base image change => rebuild; overlay change => swap only that overlay.
@@ -330,7 +379,7 @@ export function ViewerPanel({ layers, view, crosshair, onReady, onLocation, onLo
   }, [view, crosshair, ready]);
 
   return (
-    <div className="vp" onKeyDown={onKeyDown}>
+    <div className="vp" ref={wellRef} data-touch={touchPage ? 'page' : 'scan'} onKeyDown={onKeyDown}>
       <div ref={hostRef} className="vp-host" />
       <span id={helpId} className="sr">{keyHelp ?? ''}</span>
       {fatal ? <div className="vp-overlay vp-error" role="alert">{fatal}</div> : children}
