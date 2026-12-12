@@ -83,9 +83,10 @@ button { cursor: pointer; }
 .brand .mark { flex: none; display: block; }
 .site-nav-root { justify-self: end; }
 .topbar-end { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.theme-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); }
+.theme-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px 0 8px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 500; }
 .theme-btn:hover { color: var(--strong); background: var(--surface-2); }
-@media (any-pointer: coarse) { .theme-btn { width: 44px; height: 44px; } }
+@media (any-pointer: coarse) { .theme-btn { min-width: 44px; height: 44px; } }
+@media (max-width: 600px) { .theme-btn { padding: 0; } .theme-btn-text { display: none; } }
 .topbar nav { display: flex; gap: 2px; }
 .topbar nav a { text-decoration: none; color: var(--muted); font-size: 0.93rem; font-weight: 500; padding: 6px 14px; border-radius: 999px; }
 .topbar nav a:hover { color: var(--strong); }

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { cleanUrlFromHash } from './lib/legacyUrl';
 import { perfMark } from './lib/perf';
+import { pageTheme } from './lib/theme';
 import { loadManifest } from './lib/useManifest';
 import { isExplorePath, preloadViewer } from './lib/viewerLoader';
 // Fonts are bundled with the site (SIL Open Font License; see public/licenses/fonts-OFL.txt). No external requests.
@@ -19,6 +20,7 @@ import './styles.css';
 const clean = cleanUrlFromHash(window.location);
 if (clean) window.history.replaceState(null, '', clean);
 
+pageTheme(); // keeps <html data-theme> in step with the visitor's choice and, on Auto, with the system setting
 perfMark('app:render');
 void loadManifest(); // the scan list (a few KB) is requested while the interface is still being built
 if (isExplorePath(window.location.pathname)) void preloadViewer().catch(() => undefined); // the viewer library downloads in parallel

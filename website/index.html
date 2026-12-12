@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      // the theme is set before the first paint so the page never flashes the wrong colours (same rule as src/components/ThemeToggle.tsx)
+      // the theme is set before the first paint so the page never flashes the wrong colours (same rule as src/lib/theme.ts; a missing saved value means Auto)
       (function () {
         var t = null;
         try { t = localStorage.getItem('brainmets-theme'); } catch (e) {}
