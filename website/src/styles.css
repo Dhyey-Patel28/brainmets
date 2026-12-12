@@ -83,8 +83,13 @@ button { cursor: pointer; }
 .brand .mark { flex: none; display: block; }
 .site-nav-root { justify-self: end; }
 .topbar-end { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.theme-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px 0 8px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.93rem; font-weight: 500; line-height: 1.55; } /* same text size and line height as the nav links, so the words share a baseline */
+.theme-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px 0 8px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.93rem; font-weight: 500; line-height: 1.55; } /* same text size and line height as the nav links, so the words share a baseline */
 .theme-btn:hover { color: var(--strong); background: var(--surface-2); }
+.theme-btn-label { white-space: nowrap; }
+/* The icon sits in the text line, centred on the capitals rather than on the line box: Inter's cap height is 0.7275em, so
+   mid-cap is 0.364em above the baseline, and a 1.35em icon's bottom goes 0.364 - 0.675 = 0.311em below it. */
+.theme-btn svg { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -0.311em; }
+.theme-btn-text { margin-left: 6px; }
 @media (any-pointer: coarse) { .theme-btn { min-width: 44px; height: 44px; } }
 @media (max-width: 600px) { .theme-btn { padding: 0; } .theme-btn-text { display: none; } }
 .topbar nav { display: flex; gap: 2px; }
