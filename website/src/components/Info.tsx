@@ -11,17 +11,26 @@ export function Info({ label, children, align = 'start' }: { label: string; chil
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
-  // keep the explanation inside the screen: on a narrow viewport it is shifted sideways just enough to fit
+  // keep the explanation inside the screen: sideways it is shifted just enough to fit; vertically it opens below the
+  // button, or above it when only that side has room (never under the sticky header), and if neither side has room it
+  // takes the roomier side and scrolls inside
   useLayoutEffect(() => {
-    const el = pop.current;
-    if (!open || !el) return;
-    el.style.transform = '';
-    const r = el.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth, m = 8;
+    const el = pop.current, btn = button.current;
+    if (!open || !el || !btn) return;
+    Object.assign(el.style, { transform: '', top: '', bottom: '', maxHeight: '', overflowY: '' });
+    const r = el.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight, m = 8, gap = 8;
     let dx = 0;
     if (r.right > vw - m) dx = vw - m - r.right;
     if (r.left + dx < m) dx = m - r.left;
     if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+    const header = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    const below = vh - m - r.top, above = b.top - gap - Math.max(header, 0) - m;
+    if (r.height <= below) return;
+    const up = r.height <= above || above > below;
+    if (up) Object.assign(el.style, { top: 'auto', bottom: `calc(100% + ${gap}px)` });
+    const room = up ? above : below;
+    if (r.height > room) Object.assign(el.style, { maxHeight: `${Math.max(Math.floor(room), 120)}px`, overflowY: 'auto' });
   }, [open]);
   useEffect(() => {
     if (!open) return;

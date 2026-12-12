@@ -62,7 +62,7 @@ export function RegionHelp() {
   for (let y = 3; y <= 6; y++) for (let x = 3; x <= 7; x++) region.add(`${x},${y}`);
   return (
     <>
-      <svg viewBox="0 0 150 100" className="help-svg" role="img" aria-label="A small annotated region of 20 voxels. The prediction covers 1 of them, which is 5 percent, so the region counts as detected.">
+      <svg viewBox="0 0 204 100" className="help-svg" role="img" aria-label="A small annotated region of 20 voxels. The prediction covers 1 of them, which is 5 percent, so the region counts as detected.">
         {Array.from({ length: 10 * 10 }, (_, i) => {
           const x = i % 10, y = (i / 10) | 0;
           const inRegion = region.has(`${x},${y}`), hit = x === 4 && y === 4;
